@@ -1,0 +1,5 @@
+en/docs/zh/*
+en/site/*
+site/
+.DS_Store
+__pycache__/

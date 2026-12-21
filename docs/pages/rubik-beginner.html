@@ -1,0 +1,2023 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三阶魔方入门教程：七步还原（层先法） · Heqing's Blog</title>
+<meta name="description" content="三阶魔方层先法入门教程，七个步骤，每一步都有可以拖动和逐步播放的 3D 动画演示。A beginner's layer-by-layer Rubik's Cube tutorial with interactive 3D demos.">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317191c'/%3E%3Cg fill='%23ffd200'%3E%3Crect x='3' y='3' width='8' height='8' rx='2'/%3E%3Crect x='12' y='3' width='8' height='8' rx='2' fill='%23c81634'/%3E%3Crect x='21' y='3' width='8' height='8' rx='2'/%3E%3Crect x='3' y='12' width='8' height='8' rx='2' fill='%2300a05c'/%3E%3Crect x='12' y='12' width='8' height='8' rx='2'/%3E%3Crect x='21' y='12' width='8' height='8' rx='2' fill='%230052be'/%3E%3Crect x='3' y='21' width='8' height='8' rx='2'/%3E%3Crect x='12' y='21' width='8' height='8' rx='2' fill='%23fafaf8'/%3E%3Crect x='21' y='21' width='8' height='8' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root {
+  --paper: #edf0f3;
+  --paper-2: #e1e6eb;
+  --paper-3: #cfd7df;
+  --card: #f8f9fb;
+  --ink: #1a1e23;
+  --ink-2: #4f5965;
+  --ink-3: #7a838e;
+  --plastic: #17191c;
+  --y: #ffd200;
+  --r: #c81634;
+  --g: #00a05c;
+  --b: #0052be;
+  --o: #ff6a00;
+  --focus: #0052be;
+  --font: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, -apple-system, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.62 var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+html[data-lang="zh"] body { font-size: 16.5px; line-height: 1.8; }
+html[data-lang="en"] body [lang|="zh"] { display: none !important; }
+html[data-lang="zh"] body [lang="en"] { display: none !important; }
+a { color: var(--b); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+button { font: inherit; }
+
+/* ---------- top bar ---------- */
+.top {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 10px clamp(16px, 4vw, 40px);
+  background: rgba(237, 240, 243, 0.88);
+  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--paper-3);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+.brand-mark { display: grid; grid-template-columns: repeat(3, 7px); gap: 2px; padding: 3px; background: var(--plastic); border-radius: 5px; }
+.brand-mark i { width: 7px; height: 7px; border-radius: 1.5px; background: var(--y); }
+.brand-mark i:nth-child(2), .brand-mark i:nth-child(4) { background: var(--r); }
+.brand-mark i:nth-child(6), .brand-mark i:nth-child(8) { background: var(--g); }
+.brand-mark i:nth-child(3) { background: var(--b); }
+.brand-mark i:nth-child(7) { background: #fff; }
+.lang-btn {
+  border: 1.5px solid var(--plastic); background: transparent; color: var(--ink);
+  border-radius: 999px; padding: 5px 14px; font-weight: 700; font-size: 14px; cursor: pointer;
+}
+.lang-btn:hover { background: var(--plastic); color: #fff; }
+
+/* ---------- hero ---------- */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(8px, 4vw, 56px); align-items: center;
+  max-width: 1240px; margin: 0 auto;
+  padding: clamp(20px, 4vw, 56px) clamp(16px, 4vw, 40px) clamp(28px, 4vw, 48px);
+}
+.hero h1 {
+  font-size: clamp(2.6rem, 6.4vw, 4.8rem); line-height: 1.02; letter-spacing: -0.035em;
+  font-weight: 850; margin: 0 0 0.45em; text-wrap: balance;
+}
+html[data-lang="zh"] .hero h1 { letter-spacing: 0; line-height: 1.12; }
+.hero p.lead { font-size: 1.15rem; color: var(--ink-2); max-width: 34em; margin: 0 0 1.6em; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 10px 20px;
+  font-weight: 750; font-size: 15px; text-decoration: none; cursor: pointer; border: 1.5px solid var(--plastic);
+  background: transparent; color: var(--ink);
+}
+.btn:hover { background: var(--paper-2); }
+.btn.primary { background: var(--plastic); color: #fff; }
+.btn.primary:hover { background: #2b2f35; }
+.hero-cube { width: min(100%, 580px); justify-self: center; }
+.hero-cube .cp { background: transparent; padding: 0; }
+.hero-cube .cp-stage { aspect-ratio: 1; }
+.hero-note { font-size: 14px; color: var(--ink-3); margin: 1.4em 0 0; }
+
+/* ---------- layout ---------- */
+.layout {
+  display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: clamp(20px, 4vw, 56px);
+  max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px);
+}
+.rail { position: sticky; top: 66px; align-self: start; max-height: calc(100vh - 80px); overflow: auto; padding: 28px 0; }
+.rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.rail a {
+  display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: 10px; color: var(--ink-2); text-decoration: none; font-size: 15px; font-weight: 600;
+}
+.rail a:hover { background: var(--paper-2); color: var(--ink); }
+.rail a[aria-current="true"] { background: var(--plastic); color: #fff; }
+.rail .rn { font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; }
+.lg { display: grid; gap: 2px; width: 14px; }
+.lg i { height: 3px; border-radius: 1px; background: var(--paper-3); }
+.lg-t i:nth-child(1), .lg-m i:nth-child(2), .lg-b i:nth-child(3) { background: currentColor; }
+.rail a[aria-current="true"] .lg i { background: rgba(255, 255, 255, 0.28); }
+.rail a[aria-current="true"] .lg-t i:nth-child(1), .rail a[aria-current="true"] .lg-m i:nth-child(2), .rail a[aria-current="true"] .lg-b i:nth-child(3) { background: var(--y); }
+.rail-sep { height: 1px; background: var(--paper-3); margin: 8px 10px; }
+
+main { min-width: 0; padding-bottom: 40px; }
+
+/* ---------- sections ---------- */
+.step { padding: 52px 0 18px; border-top: 1px solid var(--paper-3); }
+.step:first-child { border-top: 0; padding-top: 28px; }
+.step-head { display: grid; grid-template-columns: auto minmax(0, 1fr) 190px; gap: 22px; align-items: start; margin-bottom: 10px; }
+.step-head h2 { font-size: clamp(1.7rem, 3.2vw, 2.3rem); line-height: 1.12; letter-spacing: -0.02em; margin: 2px 0 10px; font-weight: 850; }
+html[data-lang="zh"] .step-head h2 { letter-spacing: 0.01em; }
+.lead { font-size: 1.06rem; color: var(--ink-2); margin: 0; max-width: 40em; }
+.goal { margin: 0; }
+.goal .cp { padding: 4px; background: var(--paper-2); }
+.goal .cp-stage { aspect-ratio: 1; }
+.goal figcaption { font-size: 13px; color: var(--ink-3); text-align: center; margin-top: 6px; }
+.digit {
+  display: inline-grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 6px;
+  width: 56px; background: var(--plastic); border-radius: 11px; margin-top: 4px;
+}
+.digit i { aspect-ratio: 1; border-radius: 3px; background: #2a2e34; }
+.step h3 { font-size: 1.22rem; margin: 34px 0 6px; letter-spacing: -0.01em; font-weight: 800; }
+.step p { max-width: 42em; }
+.step > p, .sub > p { margin: 0 0 12px; }
+.muted { color: var(--ink-2); }
+.rule {
+  max-width: 44em; margin: 16px 0 6px; padding: 14px 18px 14px 20px;
+  background: var(--card); border-radius: 16px; position: relative;
+}
+.rule::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--y); }
+.rule p { margin: 0; }
+.rule b { font-weight: 800; }
+.alg {
+  font-weight: 750; letter-spacing: 0.02em; white-space: nowrap; font-variant-numeric: tabular-nums;
+  background: var(--card); padding: 1px 7px; border-radius: 6px; color: var(--plastic);
+}
+.formulas { display: grid; gap: 8px; margin: 14px 0; max-width: 44em; }
+.formula { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0; padding: 10px 16px; background: var(--card); border-radius: 14px; }
+.formula .fname { font-weight: 800; min-width: 6.5em; }
+.formula .alg { background: transparent; padding: 0; font-size: 1.08rem; white-space: normal; }
+.small { font-size: 14px; color: var(--ink-2); }
+
+/* ---------- demo grid ---------- */
+.demos { display: grid; grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); gap: 16px; margin: 16px 0 10px; }
+.demo { display: flex; flex-direction: column; min-width: 0; }
+.demo h4 { display: flex; gap: 8px; align-items: center; margin: 0 0 4px; font-size: 1.02rem; font-weight: 800; }
+.tag { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--plastic); color: #fff; font-size: 13px; font-weight: 800; }
+.demo p { margin: 0 0 10px; font-size: 15px; color: var(--ink-2); }
+.demo cube-player { margin-top: auto; }
+.demo.wide { grid-column: 1 / -1; }
+.demo.wide cube-player { max-width: 470px; }
+
+/* ---------- player ---------- */
+cube-player { display: block; }
+.cp { background: var(--paper-2); border-radius: 18px; padding: 8px 10px 10px; }
+.cp:focus-visible { outline-offset: 3px; border-radius: 18px; }
+.cp-stage { position: relative; aspect-ratio: 1 / 0.9; }
+.cp-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; display: block; }
+.cp-stage canvas:active { cursor: grabbing; }
+.cp-free .cp-stage canvas { touch-action: none; }
+.cp-static .cp-stage canvas { cursor: grab; }
+.cp-alg { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px 2px 0; align-items: flex-start; min-height: 30px; }
+.cp-mv {
+  appearance: none; border: 0; background: transparent; padding: 2px 5px 3px; border-radius: 8px;
+  display: inline-flex; flex-direction: column; align-items: center; min-width: 28px; color: var(--ink); cursor: pointer;
+}
+.cp-mv:hover { background: var(--paper); }
+.cp-mv b { font-size: 15px; font-weight: 800; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.cp-mv small { font-size: 11px; color: var(--ink-2); line-height: 1.2; max-width: 5.6em; text-align: center; overflow-wrap: normal; }
+html[data-lang="zh"] .cp-mv small { max-width: 4.6em; }
+.cp-mv.done { color: var(--ink-3); }
+.cp-mv.done small { color: var(--ink-3); }
+.cp-mv.cur { background: var(--y); color: var(--plastic); }
+.cp-mv.cur small { color: var(--plastic); }
+.cp-gap { width: 9px; flex: none; }
+.cp-bar { display: flex; align-items: center; gap: 6px; padding: 8px 2px 0; }
+.cp-btn {
+  width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--paper); color: var(--ink);
+  display: grid; place-items: center; cursor: pointer; padding: 0;
+}
+.cp-btn:hover { background: #fff; }
+.cp-btn svg { width: 19px; height: 19px; fill: currentColor; }
+.cp-play { width: 44px; height: 44px; background: var(--plastic); color: #fff; }
+.cp-play:hover { background: #2d3137; }
+.cp-play svg { width: 21px; height: 21px; }
+.cp-speed { width: auto; min-width: 44px; padding: 0 10px; border-radius: 19px; font-weight: 800; font-size: 14px; }
+.cp-count { margin-left: auto; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; padding-right: 4px; }
+.cp-hint { margin: 4px 0 0; font-size: 13px; color: var(--ink-3); text-align: center; }
+
+/* ---------- piece explorer & notation ---------- */
+.two { display: grid; grid-template-columns: minmax(240px, 330px) minmax(0, 1fr); gap: 26px; align-items: start; margin: 12px 0 8px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.seg button {
+  border: 1.5px solid var(--paper-3); background: var(--card); color: var(--ink); border-radius: 999px;
+  padding: 5px 14px; font-weight: 700; font-size: 14px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--plastic); border-color: var(--plastic); color: #fff; }
+.pad { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 12px 0 10px; }
+.pad .grp { display: flex; gap: 4px; background: var(--card); padding: 5px; border-radius: 12px; }
+.pad button, .pg-moves button {
+  flex: 1; border: 0; border-radius: 8px; background: var(--paper-2); color: var(--ink);
+  font-weight: 800; font-size: 15px; padding: 7px 0; cursor: pointer; min-width: 36px;
+}
+.pad button:hover, .pg-moves button:hover { background: var(--y); }
+.said { min-height: 1.8em; margin: 4px 0 0; color: var(--ink-2); }
+.said b { color: var(--ink); background: var(--y); padding: 0 6px; border-radius: 5px; margin-right: 4px; }
+.colors { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 15px; color: var(--ink-2); }
+.colors li { display: flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--plastic); }
+
+/* ---------- case lab ---------- */
+.lab { display: grid; grid-template-columns: minmax(270px, 380px) minmax(0, 1fr); gap: 24px; align-items: start; margin: 18px 0 10px; }
+.lab > cube-player { position: sticky; top: 78px; }
+.cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.cases.roomy { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.case {
+  appearance: none; border: 2px solid transparent; background: var(--paper-2); color: var(--ink);
+  border-radius: 16px; padding: 10px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  cursor: pointer; text-align: center;
+}
+.case:hover { background: var(--card); }
+.case[aria-pressed="true"] { border-color: var(--plastic); background: var(--card); }
+.case ll-diagram { display: block; width: 86px; margin-bottom: 6px; }
+.case ll-diagram svg { display: block; width: 100%; height: auto; }
+.case-name { font-weight: 800; font-size: 14.5px; line-height: 1.3; }
+.case-p { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.case-note { display: none; }
+.case-cap { margin: 14px 0 0; padding: 12px 16px; background: var(--card); border-radius: 14px; min-height: 3.2em; }
+.case-cap .alg { background: var(--paper-2); }
+
+details.more { margin: 26px 0 8px; background: var(--card); border-radius: 18px; padding: 4px 18px; }
+details.more > summary { cursor: pointer; font-weight: 800; font-size: 1.08rem; padding: 12px 0; }
+details.more[open] { padding-bottom: 18px; }
+
+/* ---------- playground ---------- */
+.pg { display: grid; grid-template-columns: minmax(280px, 460px) minmax(0, 1fr); gap: 26px; align-items: start; margin: 16px 0; }
+.pg .cp { background: var(--paper-2); }
+.pg .cp-stage { aspect-ratio: 1; }
+.pg-panel { display: grid; gap: 14px; }
+.pg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pg-row select, .pg-row input {
+  font: inherit; font-size: 15px; border: 1.5px solid var(--paper-3); background: var(--card); color: var(--ink);
+  border-radius: 10px; padding: 8px 10px; min-width: 0;
+}
+.pg-row input { flex: 1 1 220px; font-weight: 700; letter-spacing: 0.02em; }
+.pg-moves { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.pg-history { font-size: 14px; color: var(--ink-2); background: var(--card); border-radius: 12px; padding: 10px 12px; max-height: 7.5em; overflow: auto; word-spacing: 0.15em; font-weight: 600; }
+.pg-msg { min-height: 1.4em; color: var(--r); font-size: 14px; margin: 0; }
+
+footer { border-top: 1px solid var(--paper-3); margin-top: 30px; }
+footer .in { max-width: 1240px; margin: 0 auto; padding: 26px clamp(16px, 4vw, 40px) 48px; color: var(--ink-2); font-size: 14px; }
+footer p { max-width: 64em; margin: 0 0 8px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  .step-head { grid-template-columns: auto minmax(0, 1fr); }
+  .step-head .goal { grid-column: 2; width: min(220px, 100%); }
+  .lab, .two, .pg { grid-template-columns: minmax(0, 1fr); }
+  .lab > cube-player { position: static; max-width: 440px; }
+}
+@media (max-width: 820px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-cube { width: min(100%, 440px); }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .rail {
+    position: sticky; top: 51px; z-index: 20; margin: 0 calc(-1 * clamp(16px, 4vw, 40px));
+    padding: 6px clamp(16px, 4vw, 40px); background: rgba(237, 240, 243, 0.94);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    max-height: none; overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid var(--paper-3); scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail ol { display: flex; gap: 4px; width: max-content; }
+  .rail a { grid-template-columns: auto auto; padding: 5px 10px; font-size: 14px; white-space: nowrap; }
+  .rail .lg, .rail-sep { display: none; }
+  html { scroll-padding-top: 110px; }
+}
+@media (max-width: 560px) {
+  .step-head { grid-template-columns: minmax(0, 1fr); }
+  .step-head .goal { grid-column: 1; }
+  .digit { width: 46px; }
+  .demos { grid-template-columns: minmax(0, 1fr); }
+  .pg-moves { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ---------- Unified Heqing's Blog Warm-Cream Editorial Theme ---------- */
+:root {
+  --paper: #faf6f0;
+  --paper-2: #f3ece2;
+  --paper-3: #e6dccf;
+  --card: #ffffff;
+  --ink: #1f1b18;
+  --ink-2: #5f554c;
+  --ink-3: #8a7e72;
+  --plastic: #1f1b18;
+  --accent: #c46835;
+  --accent-dark: #9e4f23;
+  --accent-soft: #fbeee6;
+  --teal: #216e7c;
+  --teal-soft: #e6f3f5;
+  --gold: #cf921e;
+  --gold-soft: #fcf4e0;
+  --focus: #216e7c;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+html { background: var(--paper); scroll-padding-top: 76px; }
+body {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(217, 180, 140, 0.15), transparent 36%),
+    radial-gradient(circle at 88% 22%, rgba(33, 110, 124, 0.07), transparent 38%),
+    var(--paper);
+  color: var(--ink);
+}
+a { color: var(--teal); }
+a:hover { color: var(--accent-dark); }
+.progress-bar {
+  position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--gold), var(--teal));
+  z-index: 1000; transition: width 0.08s linear;
+}
+.top {
+  z-index: 50; padding: 0; display: block;
+  background: rgba(250, 246, 240, 0.88);
+  backdrop-filter: saturate(1.2) blur(12px);
+  -webkit-backdrop-filter: saturate(1.2) blur(12px);
+  border-bottom: 1px solid rgba(230, 220, 207, 0.85);
+}
+.top-inner {
+  max-width: 1240px; margin: 0 auto;
+  padding: 11px clamp(16px, 4vw, 40px);
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.brand {
+  font-family: var(--font-serif); font-weight: 700; font-size: 15.5px; letter-spacing: 0.02em; gap: 9px;
+}
+.brand:hover { color: var(--accent-dark); }
+.brand-dot {
+  width: 9px; height: 9px; border-radius: 50%; background: var(--accent); display: inline-block; flex: none;
+}
+.top-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.top-nav a {
+  font-size: 13px; font-weight: 500; color: var(--ink-2); text-decoration: none;
+  padding: 5px 11px; border-radius: 999px; transition: all 0.16s;
+}
+.top-nav a:hover, .top-nav a.active { background: var(--accent-soft); color: var(--accent-dark); }
+.top-nav a.active { font-weight: 600; }
+.top-nav a.back-essay { background: var(--teal-soft); color: var(--teal); font-weight: 600; }
+.top-nav a.back-essay:hover { background: var(--teal); color: #fff; }
+.lang-btn {
+  border: 1px solid var(--paper-3); background: var(--card); color: var(--ink-2);
+  padding: 4px 12px; font-size: 12.5px; font-weight: 600; margin-left: 4px; transition: all 0.16s;
+}
+.lang-btn:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
+.hero-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
+  color: var(--accent-dark); background: var(--accent-soft);
+  border: 1px solid rgba(196, 104, 53, 0.22);
+  padding: 4px 13px; border-radius: 999px; margin-bottom: 16px;
+}
+.hero h1, .step-head h2, .step h3 { font-family: var(--font-serif); color: var(--ink); }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 900; line-height: 1.22; }
+.step-head h2 { font-size: clamp(1.55rem, 3vw, 2.05rem); font-weight: 700; line-height: 1.25; }
+.step h3 { font-weight: 700; }
+.btn { border: 1px solid #d4c4b0; background: var(--card); color: var(--ink); font-weight: 600; font-size: 14.5px; transition: all 0.16s; }
+.btn:hover { background: var(--paper-2); border-color: var(--accent); color: var(--accent-dark); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+.hero-cube .cp { background: transparent; border: none; box-shadow: none; }
+.hero-cube .cp-stage { background: transparent; }
+.rail { top: 68px; }
+.rail .rn { font-family: var(--font-mono); }
+.rail a[aria-current="true"] { background: var(--accent); color: #fff; }
+.rail a[aria-current="true"] .lg-t i:nth-child(1),
+.rail a[aria-current="true"] .lg-m i:nth-child(2),
+.rail a[aria-current="true"] .lg-b i:nth-child(3) { background: #fff; }
+.cp {
+  background: var(--card); border: 1px solid var(--paper-3); border-radius: 16px;
+  padding: 10px 12px 12px; box-shadow: 0 2px 10px rgba(45, 31, 18, 0.05);
+}
+.cp-stage { background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f7f2ea 100%); border-radius: 12px; }
+.goal .cp { background: var(--card); border: 1px solid var(--paper-3); padding: 6px; }
+.cp-mv b, .alg, .cp-count, .cp-speed, .pad button, .pg-moves button, .pg-history, .case-p { font-family: var(--font-mono); }
+.cp-count { white-space: nowrap; flex-shrink: 0; font-size: 12px; }
+.cp-bar { gap: 4px; }
+.cp-btn { width: 34px; height: 34px; flex-shrink: 0; }
+.cp-play { width: 40px; height: 40px; }
+.cp-mv.cur { background: var(--accent); color: #fff; }
+.cp-mv.cur small { color: #fff; }
+.cp-btn { border: 1px solid var(--paper-3); background: var(--paper); transition: all 0.15s; }
+.cp-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
+.cp-play { background: var(--accent); border-color: var(--accent); color: #fff; }
+.cp-play:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+.tag { background: var(--accent); font-family: var(--font-mono); }
+.rule { background: var(--gold-soft); border: 1px solid #ead8b2; border-radius: 14px; }
+.rule::before { background: var(--gold); }
+.alg { background: var(--paper-2); border: 1px solid var(--paper-3); color: var(--accent-dark); }
+.formula { background: var(--card); border: 1px solid var(--paper-3); box-shadow: 0 2px 8px rgba(45, 31, 18, 0.04); }
+.formula .alg { background: transparent; border: none; color: var(--teal); }
+.seg button { border: 1px solid var(--paper-3); color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pad .grp { border: 1px solid var(--paper-3); }
+.pad button:hover, .pg-moves button:hover { background: var(--accent); color: #fff; }
+.said b { background: var(--accent-soft); color: var(--accent-dark); }
+.case { border: 1.5px solid var(--paper-3); background: var(--card); border-radius: 14px; transition: all 0.15s; }
+.case:hover { border-color: var(--accent); background: #fffdf9; }
+.case[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 3px 10px rgba(196, 104, 53, 0.14); }
+.case-cap, details.more, .pg-history { border: 1px solid var(--paper-3); }
+.pg .cp { background: var(--card); }
+.pg-row select, .pg-row input { border: 1px solid #d4c4b0; }
+footer { border-top: 1px solid var(--paper-3); margin-top: 40px; background: rgba(243, 236, 226, 0.45); }
+.footer-nav {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--paper-3);
+  font-size: 13.5px; color: var(--ink-3);
+}
+.footer-nav-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.footer-nav a { color: var(--teal); text-decoration: none; font-weight: 600; }
+.footer-nav a:hover { color: var(--accent-dark); }
+@media (max-width: 820px) {
+  .rail { background: rgba(250, 246, 240, 0.94); top: 53px; }
+}
+
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="../"><span class="brand-dot" aria-hidden="true"></span>Heqing's Blog</a>
+    <nav class="top-nav" aria-label="Blog navigation">
+      <a href="../"><span lang="zh-CN">← 全部文章</span><span lang="en">← All Posts</span></a>
+      <a class="back-essay" href="../posts/00012_Level_of_learning/"><span lang="zh-CN">↩ 回到《学弱、学霸、学神》</span><span lang="en">↩ Back to Essay</span></a>
+      <a class="active" href="#top"><span lang="zh-CN">魔方入门 · 层先法</span><span lang="en">Rubik’s Tutorial</span></a>
+      <button class="lang-btn" id="lang-toggle" type="button"><span lang="zh-CN">English</span><span lang="en">中文</span></button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero-text">
+    <div class="hero-kicker"><span lang="zh-CN">Heqing's Blog · 3D 交互指南</span><span lang="en">Heqing's Blog · Interactive 3D Guide</span></div>
+    <h1><span lang="zh-CN">三阶魔方，<br>七步还原</span><span lang="en">Solve the cube in seven steps</span></h1>
+    <p class="lead"><span lang="zh-CN">一层一层来：先底层，再中层，最后顶层。每一步都有能拖动、暂停、逐步播放的 3D 演示，还有原教程里好记的口诀。</span><span lang="en">One layer at a time: the bottom, then the middle, then the top. Every step has a 3D demo you can turn, pause and play move by move, along with the memory tricks from the original tutorial.</span></p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#basics"><span lang="zh-CN">开始学习</span><span lang="en">Start learning</span></a>
+      <button class="btn" type="button" id="hero-scramble"><span lang="zh-CN">打乱</span><span lang="en">Scramble</span></button>
+      <button class="btn" type="button" id="hero-reset"><span lang="zh-CN">复原</span><span lang="en">Reset</span></button>
+    </div>
+  </div>
+  <div class="hero-cube"><cube-player mode="free" id="hero-cube" view="27,-38"></cube-player></div>
+</section>
+
+<div class="layout">
+  <nav class="rail" aria-label="Contents">
+    <ol class="rail-list">
+      <li><a href="#basics"><span class="rn">0</span><span><span lang="zh-CN">准备</span><span lang="en">Basics</span></span><span class="lg"></span></a></li>
+      <li><a href="#step1"><span class="rn">1</span><span><span lang="zh-CN">白十字</span><span lang="en">White cross</span></span><span class="lg lg-b"><i></i><i></i><i></i></span></a></li>
+      <li><a href="#step2"><span class="rn">2</span><span><span lang="zh-CN">底层角</span><span lang="en">White corners</span></span><span class="lg lg-b"><i></i><i></i><i></i></span></a></li>
+      <li><a href="#step3"><span class="rn">3</span><span><span lang="zh-CN">第二层</span><span lang="en">Middle layer</span></span><span class="lg lg-m"><i></i><i></i><i></i></span></a></li>
+      <li><a href="#step4"><span class="rn">4</span><span><span lang="zh-CN">黄十字</span><span lang="en">Yellow cross</span></span><span class="lg lg-t"><i></i><i></i><i></i></span></a></li>
+      <li><a href="#step5"><span class="rn">5</span><span><span lang="zh-CN">顶面全黄</span><span lang="en">Yellow face</span></span><span class="lg lg-t"><i></i><i></i><i></i></span></a></li>
+      <li><a href="#step6"><span class="rn">6</span><span><span lang="zh-CN">顶角归位</span><span lang="en">Top corners</span></span><span class="lg lg-t"><i></i><i></i><i></i></span></a></li>
+      <li><a href="#step7"><span class="rn">7</span><span><span lang="zh-CN">顶棱归位</span><span lang="en">Top edges</span></span><span class="lg lg-t"><i></i><i></i><i></i></span></a></li>
+      <li class="rail-sep" aria-hidden="true"></li>
+      <li><a href="#patterns"><span class="rn"></span><span><span lang="zh-CN">花样</span><span lang="en">Patterns</span></span><span class="lg"></span></a></li>
+      <li><a href="#practice"><span class="rn"></span><span><span lang="zh-CN">练习场</span><span lang="en">Practice</span></span><span class="lg"></span></a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <!-- ================= 0 ================= -->
+    <section class="step" id="basics">
+      <div class="step-head">
+        <span class="digit" data-n="0" data-face="mix"></span>
+        <div>
+          <h2><span lang="zh-CN">准备</span><span lang="en">Before you start</span></h2>
+          <p class="lead"><span lang="zh-CN">先花两分钟认识魔方的块和公式的写法，后面的每一步都会用到。</span><span lang="en">Two minutes on the pieces and on how moves are written. Every later step relies on both.</span></p>
+        </div>
+      </div>
+
+      <h3><span lang="zh-CN">三种块</span><span lang="en">Three kinds of pieces</span></h3>
+      <div class="two">
+        <div>
+          <cube-player mode="static" id="pieces-cube" view="26,-36"></cube-player>
+          <div class="seg" data-mask-target="pieces-cube" role="group">
+            <button type="button" data-mask="centers" aria-pressed="false"><span lang="zh-CN">中心块</span><span lang="en">Centers</span></button>
+            <button type="button" data-mask="edges" aria-pressed="false"><span lang="zh-CN">棱块</span><span lang="en">Edges</span></button>
+            <button type="button" data-mask="corners" aria-pressed="false"><span lang="zh-CN">角块</span><span lang="en">Corners</span></button>
+            <button type="button" data-mask="full" aria-pressed="true"><span lang="zh-CN">全部</span><span lang="en">All</span></button>
+          </div>
+        </div>
+        <div>
+          <p><span lang="zh-CN">魔方由 26 个小块组成。<b>6 个中心块</b>只有一种颜色，它们之间的相对位置永远不变，所以中心块决定了这一面最后是什么颜色。<b>12 个棱块</b>有两种颜色，<b>8 个角块</b>有三种颜色。还原魔方，就是把每个棱块和角块送回它的位置，并且让颜色朝向正确。</span><span lang="en">The cube is made of 26 small pieces. The <b>6 centers</b> have one color each and never move relative to each other, so each center tells you what color its face will be. The <b>12 edges</b> have two colors and the <b>8 corners</b> have three. Solving the cube means putting every edge and corner back in its place, facing the right way.</span></p>
+          <p><span lang="zh-CN">本教程的配色：白对黄，红对橙，蓝对绿。除非特别说明，都是<b>黄色朝上、白色朝下、红色朝前</b>拿着。</span><span lang="en">Colors in this tutorial: white opposite yellow, red opposite orange, blue opposite green. Unless a step says otherwise, hold the cube with <b>yellow on top, white on the bottom and red facing you</b>.</span></p>
+          <ul class="colors" aria-hidden="true">
+            <li><span class="sw" style="background:#ffd200"></span><span lang="zh-CN">上 U</span><span lang="en">Up U</span></li>
+            <li><span class="sw" style="background:#fafaf8"></span><span lang="zh-CN">下 D</span><span lang="en">Down D</span></li>
+            <li><span class="sw" style="background:#c81634"></span><span lang="zh-CN">前 F</span><span lang="en">Front F</span></li>
+            <li><span class="sw" style="background:#00a05c"></span><span lang="zh-CN">右 R</span><span lang="en">Right R</span></li>
+            <li><span class="sw" style="background:#ff6a00"></span><span lang="zh-CN">后 B</span><span lang="en">Back B</span></li>
+            <li><span class="sw" style="background:#0052be"></span><span lang="zh-CN">左 L</span><span lang="en">Left L</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <h3><span lang="zh-CN">公式怎么读</span><span lang="en">Reading the moves</span></h3>
+      <div class="two">
+        <div>
+          <cube-player mode="static" id="notation-cube" view="26,-36"></cube-player>
+          <p class="said" id="notation-said" aria-live="polite"></p>
+        </div>
+        <div>
+          <p><span lang="zh-CN">每个字母代表一个面：<b>F</b> 前、<b>B</b> 后、<b>R</b> 右、<b>L</b> 左、<b>U</b> 上、<b>D</b> 下。单独一个字母表示把这一面<b>顺时针</b>转 90°——顺时针是指你正对着这一面看的时候。字母后加 <b>′</b> 表示逆时针转 90°，加 <b>2</b> 表示转 180°（原教程里的 U′2 和 U2 效果一样）。</span><span lang="en">Each letter names a face: <b>F</b> front, <b>B</b> back, <b>R</b> right, <b>L</b> left, <b>U</b> up, <b>D</b> down. A letter on its own means turn that face 90° <b>clockwise</b>, as seen when you look straight at that face. A <b>′</b> (prime) means 90° counterclockwise, and <b>2</b> means 180°.</span></p>
+          <p><span lang="zh-CN"><b>x、y、z</b> 是整个魔方一起转：x 像 R 那样翻，y 像 U 那样转，z 像 F 那样转。第七步会用到 <b>y2</b>：把整个魔方在桌上转半圈。点下面的按钮试试。</span><span lang="en"><b>x, y and z</b> turn the whole cube: x tips it like R, y spins it like U, z rolls it like F. Step 7 uses <b>y2</b>, which spins the whole cube half a turn on the table. Tap a button to try one.</span></p>
+          <div class="pad" id="notation-pad">
+            <div class="grp"><button type="button" data-move="U">U</button><button type="button" data-move="U'">U′</button><button type="button" data-move="U2">U2</button></div>
+            <div class="grp"><button type="button" data-move="D">D</button><button type="button" data-move="D'">D′</button><button type="button" data-move="D2">D2</button></div>
+            <div class="grp"><button type="button" data-move="F">F</button><button type="button" data-move="F'">F′</button><button type="button" data-move="F2">F2</button></div>
+            <div class="grp"><button type="button" data-move="B">B</button><button type="button" data-move="B'">B′</button><button type="button" data-move="B2">B2</button></div>
+            <div class="grp"><button type="button" data-move="R">R</button><button type="button" data-move="R'">R′</button><button type="button" data-move="R2">R2</button></div>
+            <div class="grp"><button type="button" data-move="L">L</button><button type="button" data-move="L'">L′</button><button type="button" data-move="L2">L2</button></div>
+            <div class="grp"><button type="button" data-move="x">x</button><button type="button" data-move="x'">x′</button><button type="button" data-move="y">y</button></div>
+            <div class="grp"><button type="button" data-move="y2">y2</button><button type="button" data-move="z">z</button><button type="button" data-move="M">M</button></div>
+          </div>
+        </div>
+      </div>
+
+      <h3><span lang="zh-CN">演示怎么用</span><span lang="en">Using the demos</span></h3>
+      <p><span lang="zh-CN">每个演示都能这样用：点 ▶ 或者点魔方本身开始播放；用两边的按钮一步一步前进或后退；点公式里的任意一步直接跳过去；拖动魔方换个角度看，双击回到原来的角度。<b>灰色的块表示这一步不用管它。</b></span><span lang="en">In every demo you can press ▶ (or tap the cube) to play, use the buttons beside it to go one move at a time, or tap any move in the formula to jump straight there. Drag the cube to look around; double-click to reset the view. <b>Gray pieces don’t matter for that step.</b></span></p>
+    </section>
+
+    <!-- ================= 1 ================= -->
+    <section class="step" id="step1">
+      <div class="step-head">
+        <span class="digit" data-n="1" data-face="D"></span>
+        <div>
+          <h2><span lang="zh-CN">第一步：白色十字</span><span lang="en">Step 1: the white cross</span></h2>
+          <p class="lead"><span lang="zh-CN">在白色面上拼一个十字，并且让十字每条边的另一种颜色都和旁边的中心块同色。分两段完成：先做一朵“小花”，再把小花变成十字。</span><span lang="en">Build a cross on the white face so that each arm’s other color matches the center beside it. It takes two stages: first make a daisy, then turn the daisy into the cross.</span></p>
+        </div>
+        <figure class="goal">
+          <cube-player mode="static" mask="cross" view="-30,-36"></cube-player>
+          <figcaption><span lang="zh-CN">完成后（从下面看）</span><span lang="en">Done (seen from below)</span></figcaption>
+        </figure>
+      </div>
+
+      <h3><span lang="zh-CN">先做一朵小花</span><span lang="en">Stage 1: make a daisy</span></h3>
+      <p><span lang="zh-CN">黄色中心朝上。把四个白色棱块都转到黄色中心的四周，白色朝上——黄心白瓣，像一朵小花。这时完全不用管花瓣另一种颜色对不对，这正是先做小花的好处：简单得多。</span><span lang="en">Hold the cube with yellow on top. Bring the four white edges up around the yellow center, white side up: a yellow heart with four white petals. Don’t worry about the petals’ other colors yet. That’s the whole trick, and it makes this stage much easier.</span></p>
+      <p class="muted"><span lang="zh-CN">白色棱块可能在任何地方，按它所在的位置找到下面对应的情况。</span><span lang="en">A white edge can be anywhere. Find where it is among the cases below.</span></p>
+      <div class="demos">
+        <article class="demo">
+          <h4><span class="tag">a</span><span lang="zh-CN">白色在中间层</span><span lang="en">White edge in the middle layer</span></h4>
+          <p><span lang="zh-CN">一步就能翻上去：转动它旁边的那一面，把它带到顶层，白色朝上。</span><span lang="en">One move flips it up: turn the side face that carries it to the top, white side up.</span></p>
+          <cube-player alg="R" base="F2 R2 B2 L2" mask="cross" focus="WG" labels-zh="翻上去" labels-en="flip up"></cube-player>
+        </article>
+        <article class="demo">
+          <h4><span class="tag">b</span><span lang="zh-CN">上面有花瓣挡着</span><span lang="en">A petal is in the way</span></h4>
+          <p><span lang="zh-CN">如果它要去的位置已经有一片花瓣，那一转会把花瓣转下去。先转 U 让出一个空位，再翻上去。</span><span lang="en">If a petal already sits where the edge would land, that move would knock the petal down. Turn U first to make room, then flip the edge up.</span></p>
+          <cube-player alg="U R" base="F2 R2 B2 L2" mask="cross" focus="WG" labels-zh="让位|翻上去" labels-en="make room|flip up"></cube-player>
+        </article>
+        <article class="demo">
+          <h4><span class="tag">c</span><span lang="zh-CN">在顶层，白色朝侧面</span><span lang="en">On top, white facing sideways</span></h4>
+          <p><span lang="zh-CN">转一下它所在的侧面，把它放到中间层，就变成了情况 a。</span><span lang="en">Turn its side face once to drop it into the middle layer. Now it’s case a.</span></p>
+          <cube-player alg="F U' R" base="F2 R2 B2 L2" mask="cross" focus="WG" labels-zh="到中间层|让位|翻上去" labels-en="to middle|make room|flip up"></cube-player>
+        </article>
+        <article class="demo">
+          <h4><span class="tag">d</span><span lang="zh-CN">在底层，白色朝下</span><span lang="en">On the bottom, white facing down</span></h4>
+          <p><span lang="zh-CN">最简单：把这一面转 180°。上面有花瓣挡着就先转 U 让位。</span><span lang="en">The easiest one: turn that face 180°. If a petal is in the way, turn U first.</span></p>
+          <cube-player alg="U F2" base="F2 R2 B2 L2" mask="cross" focus="WR" labels-zh="让位|转半圈" labels-en="make room|half turn"></cube-player>
+        </article>
+        <article class="demo">
+          <h4><span class="tag">e</span><span lang="zh-CN">在底层，白色朝侧面</span><span lang="en">On the bottom, white facing sideways</span></h4>
+          <p><span lang="zh-CN">先把它转到中间层。但这一转会带走顶层的一片花瓣，所以先转 U 把花瓣让开，再转到中间层，然后按 b 处理。</span><span lang="en">Bring it into the middle layer first. That turn would also take a petal off the top, so turn U to move the petal aside, then drop the edge into the middle layer and finish as in b.</span></p>
+          <cube-player alg="U F' U' R" base="F2 R2 B2 L2" mask="cross" focus="WG" labels-zh="让开|到中间层|让位|翻上去" labels-en="move aside|to middle|make room|flip up"></cube-player>
+        </article>
+      </div>
+
+      <h3><span lang="zh-CN">把小花变成十字</span><span lang="en">Stage 2: turn the daisy into a cross</span></h3>
+      <p><span lang="zh-CN">看一片花瓣侧面的颜色，转 U，直到它和下面的中心块同色——这一面会出现一竖条同样的颜色。然后把这一面转 180°，花瓣就落到了底部的白色面上。四片花瓣依次这样做。</span><span lang="en">Look at one petal’s side color. Turn U until it sits above the matching center, so that side shows a vertical bar of one color. Then turn that face 180° and the petal drops onto the white face at the bottom. Do the same for each petal.</span></p>
+      <div class="demos">
+        <article class="demo wide">
+          <cube-player alg="U F2 U R2 U2 B2 U L2" mask="cross" labels-zh="对齐红|落下|对齐绿|落下|对齐橙|落下|对齐蓝|落下" labels-en="match red|drop|match green|drop|match orange|drop|match blue|drop"></cube-player>
+        </article>
+      </div>
+      <p class="small"><span lang="zh-CN">做完后把魔方翻过来检查：白色面是一个十字，四个侧面最下面一行的中间块都和中心块同色。</span><span lang="en">Flip the cube over to check: the white face shows a cross, and on every side the bottom-middle sticker matches the center.</span></p>
+    </section>
+
+    <!-- ================= 2 ================= -->
+    <section class="step" id="step2">
+      <div class="step-head">
+        <span class="digit" data-n="2" data-face="D"></span>
+        <div>
+          <h2><span lang="zh-CN">第二步：底层四个角</span><span lang="en">Step 2: the white corners</span></h2>
+          <p class="lead"><span lang="zh-CN">把魔方翻过来，让白色十字朝上（这一步的演示都这样拿）。放好四个白色角块后，白色面就完整了，四个侧面最上面一行和中心块同色，像四个“T”字。</span><span lang="en">Turn the cube over so the white cross is on top. All demos in this step are held this way. Once the four white corners are in, the white face is complete and each side shows a T: the top row and the center in one color.</span></p>
+        </div>
+        <figure class="goal">
+          <cube-player mode="static" mask="f1l" hold="z2" view="26,-36"></cube-player>
+          <figcaption><span lang="zh-CN">完成后：四个 T 字</span><span lang="en">Done: four T shapes</span></figcaption>
+        </figure>
+      </div>
+      <p><span lang="zh-CN">在底层找一个带白色的角块，看它的另外两种颜色，比如白、蓝、红：它应该放在顶层蓝色和红色中心之间的那个角。先转 D，把它转到这个目标位置的正下方，再看白色朝哪边。</span><span lang="en">Find a corner with white in the bottom layer and read its other two colors, say white, blue and red. It belongs in the top corner between the blue and red centers. Turn D to bring it directly below that spot, then see which way its white sticker faces.</span></p>
+      <div class="rule"><p><span lang="zh-CN"><b>口诀：</b>转动白色所在的那一面，让顶层的目标位置下来“接”它；转 D 让角块进去；再把那一面转回顶层。</span><span lang="en"><b>Rule of thumb:</b> turn the face the white sticker is on, so the empty spot comes down to meet the corner; turn D to slide the corner in; turn that face back up.</span></p></div>
+      <div class="demos">
+        <article class="demo">
+          <h4><span class="tag">a</span><span lang="zh-CN">白色朝前</span><span lang="en">White faces front</span></h4>
+          <p><span lang="zh-CN">转 D 把角块放到目标位置正下方，这时白色朝前：</span><span lang="en">After D brings the corner under its spot, white faces the front:</span> <span class="alg">F D F′</span></p>
+          <cube-player alg="D F D F'" hold="z2" mask="f1l" focus="WBR" labels-zh="到正下方|目标位下来|角块进去|转回去" labels-en="under the spot|spot comes down|slide in|back up"></cube-player>
+        </article>
+        <article class="demo">
+          <h4><span class="tag">b</span><span lang="zh-CN">白色朝右</span><span lang="en">White faces right</span></h4>
+          <p><span lang="zh-CN">方法一样，只是换成右面：</span><span lang="en">Same idea, using the right face:</span> <span class="alg">R′ D′ R</span></p>
+          <cube-player alg="R' D' R" hold="z2" mask="f1l" focus="WBR" labels-zh="目标位下来|角块进去|转回去" labels-en="spot comes down|slide in|back up"></cube-player>
+        </article>
+        <article class="demo">
+          <h4><span class="tag">c</span><span lang="zh-CN">白色朝下</span><span lang="en">White faces down</span></h4>
+          <p><span lang="zh-CN">先用 <span class="alg">R′ D2 R</span> 把它翻成白色朝侧面，再转 D 回到正下方，就变成了情况 b。</span><span lang="en">First use <span class="alg">R′ D2 R</span> to turn it so white faces sideways, then turn D to bring it back under the spot. Now it’s case b.</span></p>
+          <cube-player alg="R' D2 R D R' D' R" hold="z2" mask="f1l" focus="WBR" labels-zh="翻一下|||回到正下方|按 b 做||" labels-en="turn it|||back under|as in b||"></cube-player>
+        </article>
+        <article class="demo">
+          <h4><span class="tag">d</span><span lang="zh-CN">在顶层，但放错了</span><span lang="en">In the top layer, but wrong</span></h4>
+          <p><span lang="zh-CN">角块在顶层，但位置不对或者白色没朝上：把它转到右前方，用 <span class="alg">R′ D′ R</span> 取到底层，再按上面的方法放回去。</span><span lang="en">The corner is in the top layer but in the wrong spot or twisted. Hold it at the front right, take it down with <span class="alg">R′ D′ R</span>, then insert it again as above.</span></p>
+          <cube-player alg="R' D' R D R' D' R" hold="z2" mask="f1l" focus="WBR" labels-zh="取出来|||回到正下方|再放进去||" labels-en="take it out|||back under|insert||"></cube-player>
+        </article>
+      </div>
+      <p class="small"><span lang="zh-CN">如果目标位置里坐着另一个白色角块，不必先把它取出来：把正确的角块放进去时，会顺便把它换到底层。</span><span lang="en">If a different white corner is sitting in the target spot, you don’t have to take it out first. Inserting the right corner pushes the wrong one down to the bottom layer.</span></p>
+    </section>
+
+    <!-- ================= 3 ================= -->
+    <section class="step" id="step3">
+      <div class="step-head">
+        <span class="digit" data-n="3" data-face="mix"></span>
+        <div>
+          <h2><span lang="zh-CN">第三步：第二层</span><span lang="en">Step 3: the middle layer</span></h2>
+          <p class="lead"><span lang="zh-CN">把魔方翻回来：白色朝下、黄色朝上，从现在起一直这样拿。接下来放好中间层的四个棱块，完成前两层。</span><span lang="en">Turn the cube back over: white on the bottom, yellow on top, and keep it that way from now on. Next, place the four middle-layer edges to finish the first two layers.</span></p>
+        </div>
+        <figure class="goal">
+          <cube-player mode="static" mask="f2l" view="26,-36"></cube-player>
+          <figcaption><span lang="zh-CN">完成后：前两层</span><span lang="en">Done: two layers</span></figcaption>
+        </figure>
+      </div>
+      <p><span lang="zh-CN">在顶层找一个不带黄色的棱块。转 U，让它侧面的颜色和下面的中心块对上，这一面中间一列会出现三个同色。再看它顶上的颜色，就知道它要去哪个槽。</span><span lang="en">Find an edge in the top layer with no yellow on it. Turn U until its side color sits above the matching center, so that face’s middle column shows three of the same color. Its top color tells you which slot it goes to.</span></p>
+      <div class="rule"><p><span lang="zh-CN"><b>口诀：</b>八步分两段。前四步“<b>远、切、回、回</b>”：把棱块转离目标（远）；转一面，让底部的三个白色“切开”刚才出现三个同色的那一面（切）；把第一步转回来（回）；把第二步也转回来（回）。这时顶层多了一对拼好的小块，像两个排好队的小朋友。后四步“<b>接孩子放学</b>”：小朋友先走到车站，车站在目标位置的另一边；目标位置像校车一样开上来，开上来时不能碰到小朋友；小朋友上车；校车开回去。</span><span lang="en"><b>Rule of thumb:</b> the eight moves come in two halves. First “<b>away, cut, back, back</b>”: move the edge away from its slot; turn a side so the three white stickers from the bottom cut into the face that showed the column of three; undo the first move; undo the second. Now a corner and the edge sit side by side in the top layer, like two kids standing in line. Then “<b>the school bus</b>”: the kids walk to the bus stop on the far side of the slot; the slot comes up like a bus, without touching the kids; the kids get on; the bus drives back down.</span></p></div>
+      <div class="demos">
+        <article class="demo">
+          <h4><span class="tag">a</span><span lang="zh-CN">棱块在前面</span><span lang="en">Edge above the front</span></h4>
+          <p><span lang="zh-CN">前面出现三个同色，棱块顶上的颜色和右面中心一样，目标是前右的槽。</span><span lang="en">The front shows the column of three and the edge’s top color matches the right center. It goes into the front-right slot.</span></p>
+          <cube-player alg="(U R U' R') (U' F' U F)" mask="f2l" focus="RG" labels-zh="远|切|回|回|到车站|校车上来|上车|开回去" labels-en="away|cut|back|back|to the stop|bus comes up|get on|drive back"></cube-player>
+        </article>
+        <article class="demo">
+          <h4><span class="tag">b</span><span lang="zh-CN">棱块在右面</span><span lang="en">Edge above the right face</span></h4>
+          <p><span lang="zh-CN">右面出现三个同色，棱块顶上的颜色和前面中心一样。还是前右这个槽，动作左右反过来。</span><span lang="en">The right face shows the column of three and the edge’s top color matches the front center. Same front-right slot, mirrored moves.</span></p>
+          <cube-player alg="(U' F' U F) (U R U' R')" mask="f2l" focus="RG" labels-zh="远|切|回|回|到车站|校车上来|上车|开回去" labels-en="away|cut|back|back|to the stop|bus comes up|get on|drive back"></cube-player>
+        </article>
+        <article class="demo">
+          <h4><span class="tag">c</span><span lang="zh-CN">棱块卡在中间层</span><span lang="en">Edge stuck in the middle layer</span></h4>
+          <p><span lang="zh-CN">它已经在中间层，但放错了槽或者翻反了：拿任意一个顶层棱块做一次 a 的公式，把它换到顶层，再按 a 或 b 处理。</span><span lang="en">It’s already in the middle layer but in the wrong slot or flipped. Do formula a once with any top-layer edge. That swaps it up to the top layer; then solve it with a or b.</span></p>
+          <cube-player alg="(U R U' R' U' F' U F) U2 (U R U' R' U' F' U F)" mask="f2l" focus="RG" labels-zh="换出来||||||||对齐|再放进去|||||||" labels-en="swap out||||||||line up|insert again|||||||"></cube-player>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= 4 ================= -->
+    <section class="step" id="step4">
+      <div class="step-head">
+        <span class="digit" data-n="4" data-face="U"></span>
+        <div>
+          <h2><span lang="zh-CN">第四步：顶面黄十字</span><span lang="en">Step 4: the yellow cross</span></h2>
+          <p class="lead"><span lang="zh-CN">现在只看顶面的黄色棱块，角块先不管。你会看到下面四种形状之一，全部只用一个公式：</span><span lang="en">Now look only at the yellow edges on top and ignore the corners. You’ll see one of the four shapes below, and a single formula handles all of them:</span> <span class="alg">F R U R′ U′ F′</span></p>
+        </div>
+        <figure class="goal">
+          <cube-player mode="static" mask="ll-eo" setup="R' U' R U' R' U2 R" view="40,-36"></cube-player>
+          <figcaption><span lang="zh-CN">完成后：黄十字</span><span lang="en">Done: a yellow cross</span></figcaption>
+        </figure>
+      </div>
+      <div class="lab">
+        <cube-player id="p4" mask="ll-eo" view="40,-36"></cube-player>
+        <div>
+          <div class="cases" data-target="p4" data-caption="p4-cap" role="group">
+            <button class="case" type="button" aria-pressed="false" data-mask="ll-eo" data-alg="(F R U R' U' F') U2 (F R U R' U' F') (F R U R' U' F')" data-labels-zh="点→拐弯||||||摆好拐弯|拐弯→一字||||||一字→十字" data-labels-en="dot → L||||||hold the L|L → line||||||line → cross">
+              <ll-diagram></ll-diagram><span class="case-name"><span lang="zh-CN">点</span><span lang="en">Dot</span></span><span class="case-p">1/8</span>
+              <span class="case-note"><span lang="zh-CN">做一次公式变成小拐弯，转 U 把拐弯摆好，再做两次。</span><span lang="en">One formula turns it into an L. Turn U to hold the L the right way, then do the formula twice more.</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="true" data-mask="ll-eo" data-alg="(F R U R' U' F') (F R U R' U' F')" data-labels-zh="拐弯→一字||||||一字→十字" data-labels-en="L → line||||||line → cross">
+              <ll-diagram></ll-diagram><span class="case-name"><span lang="zh-CN">小拐弯</span><span lang="en">L shape</span></span><span class="case-p">1/2</span>
+              <span class="case-note"><span lang="zh-CN">把拐弯放在左后方：两条边分别指向后面和左边。做一次变成一字，再做一次就是十字。</span><span lang="en">Hold the L so its arms point to the back and to the left. One formula gives a line; a second gives the cross.</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="false" data-mask="ll-eo" data-alg="F R U R' U' F'">
+              <ll-diagram></ll-diagram><span class="case-name"><span lang="zh-CN">一字</span><span lang="en">Line</span></span><span class="case-p">1/4</span>
+              <span class="case-note"><span lang="zh-CN">把一字横过来放（和你平行），做一次就是十字。</span><span lang="en">Hold the line left to right, parallel to you, and do the formula once.</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="false" data-mask="ll-eo" data-alg="" data-setup="R' U' R U' R' U2 R">
+              <ll-diagram></ll-diagram><span class="case-name"><span lang="zh-CN">十字</span><span lang="en">Cross</span></span><span class="case-p">1/8</span>
+              <span class="case-note"><span lang="zh-CN">已经是十字了，直接进入第五步。</span><span lang="en">Already a cross. Go on to step 5.</span></span>
+            </button>
+          </div>
+          <p class="case-cap" id="p4-cap" aria-live="polite"></p>
+          <p class="small"><span lang="zh-CN">如果顶面只有一个或三个黄色棱块朝上，说明魔方曾经被拆开装错了：拆下一个棱块，翻个面再装回去。</span><span lang="en">If you ever see exactly one or three yellow edges facing up, the cube was taken apart and put back wrong. Pop one edge out, flip it and put it back.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5 ================= -->
+    <section class="step" id="step5">
+      <div class="step-head">
+        <span class="digit" data-n="5" data-face="U"></span>
+        <div>
+          <h2><span lang="zh-CN">第五步：顶面全黄（小鱼）</span><span lang="en">Step 5: the yellow face (the fish)</span></h2>
+          <p class="lead"><span lang="zh-CN">十字完成后看四个角，一共有八种情况，其中一种已经全黄。最重要的是两条“小鱼”：只有一个角的黄色朝上，顶面的黄色看起来像一条小鱼，这个角就是鱼头。</span><span lang="en">With the cross done, look at the four corners. There are eight possibilities, and one of them is already all yellow. The two that matter most are the fish: exactly one corner has yellow facing up, so the yellow on top looks like a little fish with that corner as its head.</span></p>
+        </div>
+        <figure class="goal">
+          <cube-player mode="static" mask="ll-o" setup="x' R2 D2 R' U' R D2 R' U R' x" view="40,-36"></cube-player>
+          <figcaption><span lang="zh-CN">完成后：顶面全黄</span><span lang="en">Done: an all-yellow top</span></figcaption>
+        </figure>
+      </div>
+      <div class="formulas">
+        <p class="formula"><span class="fname"><span lang="zh-CN">小鱼 1</span><span lang="en">Fish 1</span></span><span class="alg">R′ U′ R U′ R′ U2 R</span></p>
+        <p class="formula"><span class="fname"><span lang="zh-CN">小鱼 2</span><span lang="en">Fish 2</span></span><span class="alg">F U F′ U F U2 F′</span></p>
+      </div>
+      <p><span lang="zh-CN"><b>认小鱼：</b>把鱼头放在左后方，看左前角：黄色朝前是小鱼 1，黄色朝左是小鱼 2。其余五种不是小鱼：照图中的方向拿好，先做一次小鱼 1，顶面就会变成一条小鱼，再按小鱼处理。</span><span lang="en"><b>Telling the fish apart:</b> put the head at the back left and look at the front-left corner. Yellow facing front: fish 1. Yellow facing left: fish 2. The other five cases aren’t fish. Hold the cube as the picture shows, do fish 1 once, and the top becomes a fish; then solve that fish.</span></p>
+      <div class="lab">
+        <cube-player id="p5" mask="ll-o" view="40,-36"></cube-player>
+        <div>
+          <div class="cases" data-target="p5" data-caption="p5-cap" role="group">
+            <button class="case" type="button" aria-pressed="true" data-mask="ll-o" data-alg="R' U' R U' R' U2 R" data-labels-zh="小鱼 1||||||" data-labels-en="fish 1||||||">
+              <ll-diagram></ll-diagram><span class="case-name"><span lang="zh-CN">小鱼 1</span><span lang="en">Fish 1</span></span><span class="case-p">4/27</span>
+              <span class="case-note"><span lang="zh-CN">鱼头在左后，左前角的黄色朝前：做小鱼 1。</span><span lang="en">Head at the back left, front-left corner’s yellow facing front: do fish 1.</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="false" data-mask="ll-o" data-alg="F U F' U F U2 F'" data-labels-zh="小鱼 2||||||" data-labels-en="fish 2||||||">
+              <ll-diagram></ll-diagram><span class="case-name"><span lang="zh-CN">小鱼 2</span><span lang="en">Fish 2</span></span><span class="case-p">4/27</span>
+              <span class="case-note"><span lang="zh-CN">鱼头在左后，左前角的黄色朝左：做小鱼 2。</span><span lang="en">Head at the back left, front-left corner’s yellow facing left: do fish 2.</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="false" data-mask="ll-o" data-alg="(R' U' R U' R' U2 R) (R' U' R U' R' U2 R)" data-labels-zh="小鱼 1|||||||小鱼 1||||||" data-labels-en="fish 1|||||||fish 1||||||">
+              <ll-diagram></ll-diagram><span class="case-name"><span lang="zh-CN">双车灯</span><span lang="en">Double headlights</span></span><span class="case-p">2/27</span>
+              <span class="case-note"><span lang="zh-CN">左右两面各有两个黄色。做一次小鱼 1 就变成小鱼 1，再做一次。</span><span lang="en">Two yellows on the left side and two on the right. Fish 1 turns it into fish 1; do fish 1 again.</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="false" data-mask="ll-o" data-alg="(R' U' R U' R' U2 R) U (R' U' R U' R' U2 R)" data-labels-zh="小鱼 1|||||||转 U|小鱼 1||||||" data-labels-en="fish 1|||||||turn U|fish 1||||||">
+              <ll-diagram></ll-diagram><span class="case-name"><span lang="zh-CN">π 形</span><span lang="en">Pi</span></span><span class="case-p">4/27</span>
+              <span class="case-note"><span lang="zh-CN">左面有两个黄色，右边两个角的黄色分别朝前和朝后。小鱼 1，转 U，再做小鱼 1。</span><span lang="en">Two yellows on the left side; the right-hand corners show yellow to the front and to the back. Fish 1, turn U, fish 1 again.</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="false" data-mask="ll-o" data-alg="(R' U' R U' R' U2 R) U (F U F' U F U2 F')" data-labels-zh="小鱼 1|||||||转 U|小鱼 2||||||" data-labels-en="fish 1|||||||turn U|fish 2||||||">
+              <ll-diagram></ll-diagram><span class="case-name"><span lang="zh-CN">车灯</span><span lang="en">Headlights</span></span><span class="case-p">4/27</span>
+              <span class="case-note"><span lang="zh-CN">前面两个角黄色朝上，后面有一对黄色“车灯”。小鱼 1，转 U，再做小鱼 2。</span><span lang="en">The two front corners have yellow up and the back shows a pair of yellow headlights. Fish 1, turn U, then fish 2.</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="false" data-mask="ll-o" data-alg="(R' U' R U' R' U2 R) U' (F U F' U F U2 F')" data-labels-zh="小鱼 1|||||||转 U′|小鱼 2||||||" data-labels-en="fish 1|||||||turn U′|fish 2||||||">
+              <ll-diagram></ll-diagram><span class="case-name"><span lang="zh-CN">T 形</span><span lang="en">T shape</span></span><span class="case-p">4/27</span>
+              <span class="case-note"><span lang="zh-CN">右边两个角黄色朝上，左边两个角的黄色分别朝前和朝后。小鱼 1，转 U′，再做小鱼 2。</span><span lang="en">The two right-hand corners have yellow up; the left-hand ones show yellow to the front and to the back. Fish 1, turn U′, then fish 2.</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="false" data-mask="ll-o" data-alg="(R' U' R U' R' U2 R) (F U F' U F U2 F')" data-labels-zh="小鱼 1|||||||小鱼 2||||||" data-labels-en="fish 1|||||||fish 2||||||">
+              <ll-diagram></ll-diagram><span class="case-name"><span lang="zh-CN">对角</span><span lang="en">Diagonal</span></span><span class="case-p">4/27</span>
+              <span class="case-note"><span lang="zh-CN">黄色朝上的两个角在对角线上：右后和左前。小鱼 1，再做小鱼 2。</span><span lang="en">The two yellow-up corners sit on a diagonal, back right and front left. Fish 1, then fish 2.</span></span>
+            </button>
+          </div>
+          <p class="case-cap" id="p5-cap" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 6 ================= -->
+    <section class="step" id="step6">
+      <div class="step-head">
+        <span class="digit" data-n="6" data-face="U"></span>
+        <div>
+          <h2><span lang="zh-CN">第六步：顶层四个角归位</span><span lang="en">Step 6: put the top corners in place</span></h2>
+          <p class="lead"><span lang="zh-CN">顶面全黄了，但四个角侧面的颜色可能还没对上。这一步只调整角的位置，棱块先不管（图中棱块的侧面涂成了灰色）。</span><span lang="en">The top is all yellow, but the corners’ side colors may not line up yet. This step only moves the corners; ignore the edges for now (their sides are grayed out).</span></p>
+        </div>
+        <figure class="goal">
+          <cube-player mode="static" mask="ll-cp" setup="R U' R U R U R U' R' U' R2" view="30,-36"></cube-player>
+          <figcaption><span lang="zh-CN">完成后：四个角都对好</span><span lang="en">Done: all four corners match</span></figcaption>
+        </figure>
+      </div>
+      <p><span lang="zh-CN">转 U，在四个侧面上找“<b>一对车灯</b>”：同一面上两个顶角的颜色相同。</span><span lang="en">Turn U and look around the four sides for <b>a pair of headlights</b>: two top corners on the same side showing the same color.</span></p>
+      <div class="formulas">
+        <p class="formula"><span class="fname"><span lang="zh-CN">换角</span><span lang="en">Corner swap</span></span><span class="alg">x′ R2 D2 R′ U′ R D2 R′ U R′ x</span></p>
+      </div>
+      <p class="small"><span lang="zh-CN">x′ 是把魔方朝你翻，让黄色面正对着你，原教程写作“让黄色面朝着你自己”；做完用 x 翻回来，让黄色面重新朝上。</span><span lang="en">x′ tips the cube toward you so the yellow face looks at you; x tips it back so yellow is on top again.</span></p>
+      <div class="lab">
+        <cube-player id="p6" mask="ll-cp" view="30,-36"></cube-player>
+        <div>
+          <div class="cases roomy" data-target="p6" data-caption="p6-cap" role="group">
+            <button class="case" type="button" aria-pressed="true" data-mask="ll-cp" data-base="R U' R U R U R U' R' U' R2" data-alg="x' (R2 D2 R' U' R D2 R' U R') x U'" data-labels-zh="黄色朝你|换角|||||||||黄色朝上|对齐" data-labels-en="yellow to you|swap|||||||||yellow up|line up">
+              <ll-diagram></ll-diagram><span class="case-name"><span lang="zh-CN">有一对车灯</span><span lang="en">One pair</span></span><span class="case-p">2/3</span>
+              <span class="case-note"><span lang="zh-CN">把车灯放在<b>右面</b>，做换角公式，再转 U 让四个角和侧面对齐。</span><span lang="en">Put the headlights on the <b>right</b>, do the corner swap, then turn U to line the corners up with the sides.</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="false" data-mask="ll-cp" data-base="R U' R U R U R U' R' U' R2" data-alg="x' (R2 D2 R' U' R D2 R' U R') x U x' (R2 D2 R' U' R D2 R' U R') x U2" data-labels-zh="黄色朝你|换角|||||||||黄色朝上|车灯到右面|黄色朝你|换角|||||||||黄色朝上|对齐" data-labels-en="yellow to you|swap|||||||||yellow up|pair to right|yellow to you|swap|||||||||yellow up|line up">
+              <ll-diagram></ll-diagram><span class="case-name"><span lang="zh-CN">没有车灯</span><span lang="en">No pair</span></span><span class="case-p">1/6</span>
+              <span class="case-note"><span lang="zh-CN">对角的两个角需要交换。随便从哪一面做一次换角公式，就会出现一对车灯，把它转到右面再做一次。</span><span lang="en">Two diagonal corners need to swap. Do the corner swap once from any side and a pair of headlights appears; turn it to the right and do it again.</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="false" data-mask="ll-cp" data-base="R U' R U R U R U' R' U' R2" data-alg="U" data-labels-zh="对齐" data-labels-en="line up">
+              <ll-diagram></ll-diagram><span class="case-name"><span lang="zh-CN">四面都是车灯</span><span lang="en">All four sides</span></span><span class="case-p">1/6</span>
+              <span class="case-note"><span lang="zh-CN">四个角已经彼此对好了，只要转 U 和侧面对齐。</span><span lang="en">The corners already agree with each other. Just turn U to line them up with the sides.</span></span>
+            </button>
+          </div>
+          <p class="case-cap" id="p6-cap" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 7 ================= -->
+    <section class="step" id="step7">
+      <div class="step-head">
+        <span class="digit" data-n="7" data-face="U"></span>
+        <div>
+          <h2><span lang="zh-CN">第七步：顶层四条棱归位</span><span lang="en">Step 7: put the top edges in place</span></h2>
+          <p class="lead"><span lang="zh-CN">最后一步。数一数顶层有几个棱块已经和侧面中心同色。</span><span lang="en">The last step. Count the top edges whose side color already matches the center below.</span></p>
+        </div>
+        <figure class="goal">
+          <cube-player mode="static" view="30,-36"></cube-player>
+          <figcaption><span lang="zh-CN">完成！</span><span lang="en">Solved!</span></figcaption>
+        </figure>
+      </div>
+      <p><span lang="zh-CN">这一步没有新公式：用的就是第五步的两条小鱼，中间把整个魔方水平转半圈（y2）。做完小鱼 1 再转半圈，顶面正好是小鱼 2 的样子，所以接着做小鱼 2。</span><span lang="en">There’s no new formula here: it’s the two fish from step 5, with the whole cube spun half a turn (y2) in between. After fish 1 and the half turn, the top looks exactly like fish 2, so you follow with fish 2.</span></p>
+      <div class="formulas">
+        <p class="formula"><span class="fname"><span lang="zh-CN">逆时针</span><span lang="en">Counterclockwise</span></span><span class="alg">R′ U′ R U′ R′ U2 R &nbsp;y2&nbsp; F U F′ U F U2 F′</span></p>
+        <p class="formula"><span class="fname"><span lang="zh-CN">顺时针</span><span lang="en">Clockwise</span></span><span class="alg">F U F′ U F U2 F′ &nbsp;y2&nbsp; R′ U′ R U′ R′ U2 R</span></p>
+      </div>
+      <div class="lab">
+        <cube-player id="p7" view="30,-36"></cube-player>
+        <div>
+          <div class="cases roomy" data-target="p7" data-caption="p7-cap" role="group">
+            <button class="case" type="button" aria-pressed="true" data-alg="(R' U' R U' R' U2 R) y2 (F U F' U F U2 F')" data-labels-zh="小鱼 1|||||||转半圈|小鱼 2||||||" data-labels-en="fish 1|||||||half turn|fish 2||||||">
+              <ll-diagram arrows="edges"></ll-diagram><span class="case-name"><span lang="zh-CN">逆时针</span><span lang="en">Counterclockwise</span></span><span class="case-p">1/3</span>
+              <span class="case-note"><span lang="zh-CN">对好的棱放在<b>前面</b>，其余三个从上面看要逆时针转：小鱼 1，y2，小鱼 2。</span><span lang="en">Solved edge at the <b>front</b>; the other three need to go counterclockwise, seen from above. Fish 1, y2, fish 2.</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="false" data-alg="(F U F' U F U2 F') y2 (R' U' R U' R' U2 R)" data-labels-zh="小鱼 2|||||||转半圈|小鱼 1||||||" data-labels-en="fish 2|||||||half turn|fish 1||||||">
+              <ll-diagram arrows="edges"></ll-diagram><span class="case-name"><span lang="zh-CN">顺时针</span><span lang="en">Clockwise</span></span><span class="case-p">1/3</span>
+              <span class="case-note"><span lang="zh-CN">对好的棱放在<b>右面</b>，其余三个要顺时针转：小鱼 2，y2，小鱼 1。</span><span lang="en">Solved edge on the <b>right</b>; the other three need to go clockwise. Fish 2, y2, fish 1.</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="false" data-alg="(R' U' R U' R' U2 R) y2 (F U F' U F U2 F') y (R' U' R U' R' U2 R) y2 (F U F' U F U2 F')" data-labels-zh="小鱼 1|||||||转半圈|小鱼 2|||||||对好的到前面|小鱼 1|||||||转半圈|小鱼 2||||||" data-labels-en="fish 1|||||||half turn|fish 2|||||||solved one to front|fish 1|||||||half turn|fish 2||||||">
+              <ll-diagram arrows="edges"></ll-diagram><span class="case-name"><span lang="zh-CN">一个都没对好</span><span lang="en">None in place</span></span><span class="case-p">1/6</span>
+              <span class="case-note"><span lang="zh-CN">随便从哪一面做一次“小鱼 1，y2，小鱼 2”，就会有一个棱对好。把魔方转到对好的棱在前面，再按上面做。</span><span lang="en">Do “fish 1, y2, fish 2” from any side and one edge will match. Turn the cube so that edge is at the front and continue as above.</span></span>
+            </button>
+          </div>
+          <p class="case-cap" id="p7-cap" aria-live="polite"></p>
+          <p class="small"><span lang="zh-CN">分不清方向？就用逆时针的那个。如果棱块转错了方向，它们只是还差同样的一圈：把魔方转回来，让对好的棱回到前面，再做一次。</span><span lang="en">Can’t tell which way? Use the counterclockwise one. If the edges went the wrong way, they just need the same trip once more: turn the cube so the solved edge is back at the front and do it again.</span></p>
+        </div>
+      </div>
+
+      <details class="more">
+        <summary><span lang="zh-CN">熟练以后：四个更快的公式</span><span lang="en">Once you’re comfortable: four faster formulas</span></summary>
+        <p><span lang="zh-CN">原教程的“高级玩法”给最后一步的四种情况各准备了一个专用公式。<b>M</b> 是左右两面之间的中间层，转动方向和 L 相同；<b>M′</b> 方向相反。</span><span lang="en">The original tutorial’s advanced section gives each last-step case its own formula. <b>M</b> is the middle slice between L and R, turning the same way as L; <b>M′</b> turns the other way.</span></p>
+        <div class="lab">
+          <cube-player id="p7x" view="30,-36"></cube-player>
+          <div>
+            <div class="cases roomy" data-target="p7x" data-caption="p7x-cap" role="group">
+              <button class="case" type="button" aria-pressed="true" data-alg="(R U' R) U (R U R U') (R' U' R2)">
+                <ll-diagram arrows="edges"></ll-diagram><span class="case-name">01</span><span class="case-p"><span lang="zh-CN">三棱换</span><span lang="en">3-edge cycle</span></span>
+                <span class="case-note"><span class="alg">R U′ R U R U R U′ R′ U′ R2</span></span>
+              </button>
+              <button class="case" type="button" aria-pressed="false" data-alg="(R2 U) (R U R' U') (R' U') (R' U R')">
+                <ll-diagram arrows="edges"></ll-diagram><span class="case-name">02</span><span class="case-p"><span lang="zh-CN">三棱换</span><span lang="en">3-edge cycle</span></span>
+                <span class="case-note"><span class="alg">R2 U R U R′ U′ R′ U′ R′ U R′</span></span>
+              </button>
+              <button class="case" type="button" aria-pressed="false" data-alg="M2 U M2 U2 M2 U M2">
+                <ll-diagram arrows="edges"></ll-diagram><span class="case-name">03</span><span class="case-p"><span lang="zh-CN">对面互换</span><span lang="en">Opposite swaps</span></span>
+                <span class="case-note"><span class="alg">M2 U M2 U2 M2 U M2</span></span>
+              </button>
+              <button class="case" type="button" aria-pressed="false" data-alg="(M2 U M2 U) (M' U2) (M2 U2) (M' U2)">
+                <ll-diagram arrows="edges"></ll-diagram><span class="case-name">04</span><span class="case-p"><span lang="zh-CN">相邻互换</span><span lang="en">Adjacent swaps</span></span>
+                <span class="case-note"><span class="alg">M2 U M2 U M′ U2 M2 U2 M′ U2</span></span>
+              </button>
+            </div>
+            <p class="case-cap" id="p7x-cap" aria-live="polite"></p>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================= patterns ================= -->
+    <section class="step" id="patterns">
+      <div class="step-head">
+        <span class="digit" data-n="7" data-face="mix" style="visibility:hidden"></span>
+        <div>
+          <h2><span lang="zh-CN">还原了！试试花样</span><span lang="en">Solved! Now try some patterns</span></h2>
+          <p class="lead"><span lang="zh-CN">从还原好的魔方开始，做下面的公式就能拼出图案。原教程把“左右两面一起同方向转”写作 Rs（即 R L′），Fs 是 F B′，Us 是 U D′，Ra 是 R L。</span><span lang="en">Start from a solved cube and these formulas make patterns. The original tutorial writes Rs for R L′ (both side faces turning the same way), Fs for F B′, Us for U D′ and Ra for R L.</span></p>
+        </div>
+      </div>
+      <div class="lab">
+        <cube-player id="ppat" view="26,-36"></cube-player>
+        <div>
+          <div class="cases" data-target="ppat" data-caption="ppat-cap" role="group">
+            <button class="case" type="button" aria-pressed="true" data-setup="" data-alg="R2 L2 F2 B2 U2 D2">
+              <ll-diagram setup="R2 L2 F2 B2 U2 D2"></ll-diagram><span class="case-name"><span lang="zh-CN">棋盘</span><span lang="en">Checkerboard</span></span>
+              <span class="case-note"><span class="alg">Rs2 Fs2 Us2</span> = <span class="alg">R2 L2 F2 B2 U2 D2</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="false" data-setup="" data-alg="R L' U D' F B' R' L U2 D2">
+              <ll-diagram setup="R L' U D' F B' R' L U2 D2"></ll-diagram><span class="case-name"><span lang="zh-CN">六面心</span><span lang="en">Six spots</span></span>
+              <span class="case-note"><span class="alg">Rs Us Fs Rs′ Us2</span> = <span class="alg">R L′ U D′ F B′ R′ L U2 D2</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="false" data-setup="" data-alg="(F B R L)3">
+              <ll-diagram setup="(F B R L)3" mask="full"></ll-diagram><span class="case-name"><span lang="zh-CN">四面斜线</span><span lang="en">Side diagonals</span></span>
+              <span class="case-note"><span class="alg">(Fa Ra)3</span> = <span class="alg">(F B R L)3</span><span lang="zh-CN">，顶面和底面不变，图案在四个侧面上。</span><span lang="en">. Top and bottom stay solved; the pattern is on the four sides.</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="false" data-setup="" data-alg="F L F U' R U F2 L2 U' L' B D' B' L2 U">
+              <ll-diagram setup="F L F U' R U F2 L2 U' L' B D' B' L2 U"></ll-diagram><span class="case-name"><span lang="zh-CN">魔方中的魔方</span><span lang="en">Cube in a cube</span></span>
+              <span class="case-note"><span class="alg">F L F U′ R U F2 L2 U′ L′ B D′ B′ L2 U</span></span>
+            </button>
+            <button class="case" type="button" aria-pressed="false" data-setup="" data-alg="U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2">
+              <ll-diagram setup="U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2"></ll-diagram><span class="case-name"><span lang="zh-CN">全棱翻转</span><span lang="en">Superflip</span></span>
+              <span class="case-note"><span class="alg">U R2 F B R B2 R U2 L B2 R U′ D′ R2 F R′ L B2 U2 F2</span><span lang="zh-CN">：每个棱块都在原位，但全部翻了个面。</span><span lang="en">: every edge is in its place, but all of them are flipped.</span></span>
+            </button>
+          </div>
+          <p class="case-cap" id="ppat-cap" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= practice ================= -->
+    <section class="step" id="practice">
+      <div class="step-head">
+        <span class="digit" data-n="7" data-face="mix" style="visibility:hidden"></span>
+        <div>
+          <h2><span lang="zh-CN">练习场</span><span lang="en">Practice</span></h2>
+          <p class="lead"><span lang="zh-CN">拖动色块转动，拖动空白处换角度；也可以点按钮、输入公式，或者点一下魔方后用键盘：U D L R F B（按住 Shift 反向）、M E S、x y z。</span><span lang="en">Drag a sticker to turn it, or drag the background to look around. You can also tap the buttons, type a formula, or click the cube and use the keyboard: U D L R F B (hold Shift for the reverse), M E S, and x y z.</span></p>
+        </div>
+      </div>
+      <div class="pg" id="pg">
+        <cube-player mode="free" id="pg-cube" view="27,-36"></cube-player>
+        <div class="pg-panel">
+          <div class="pg-row">
+            <select id="pg-kind" aria-label="Scramble type">
+              <option value="full" data-zh="完全打乱" data-en="Full scramble">完全打乱</option>
+              <option value="f1l" data-zh="保留第一层（练第 3–7 步）" data-en="Keep the first layer (steps 3–7)">保留第一层（练第 3–7 步）</option>
+              <option value="ll" data-zh="只打乱顶层（练第 4–7 步）" data-en="Top layer only (steps 4–7)">只打乱顶层（练第 4–7 步）</option>
+            </select>
+            <button class="btn primary" type="button" data-act="scramble"><span lang="zh-CN">打乱</span><span lang="en">Scramble</span></button>
+            <button class="btn" type="button" data-act="undo"><span lang="zh-CN">撤销</span><span lang="en">Undo</span></button>
+            <button class="btn" type="button" data-act="reset"><span lang="zh-CN">复原</span><span lang="en">Reset</span></button>
+          </div>
+          <div class="pg-moves">
+            <button type="button" data-move="U">U</button><button type="button" data-move="D">D</button><button type="button" data-move="F">F</button><button type="button" data-move="B">B</button><button type="button" data-move="R">R</button><button type="button" data-move="L">L</button>
+            <button type="button" data-move="U'">U′</button><button type="button" data-move="D'">D′</button><button type="button" data-move="F'">F′</button><button type="button" data-move="B'">B′</button><button type="button" data-move="R'">R′</button><button type="button" data-move="L'">L′</button>
+            <button type="button" data-move="U2">U2</button><button type="button" data-move="D2">D2</button><button type="button" data-move="F2">F2</button><button type="button" data-move="B2">B2</button><button type="button" data-move="R2">R2</button><button type="button" data-move="L2">L2</button>
+            <button type="button" data-move="M">M</button><button type="button" data-move="E">E</button><button type="button" data-move="S">S</button><button type="button" data-move="x">x</button><button type="button" data-move="y">y</button><button type="button" data-move="z">z</button>
+          </div>
+          <div class="pg-row">
+            <input id="pg-input" type="text" spellcheck="false" autocomplete="off" data-ph-zh="输入公式，例如 R U R′ U′" data-ph-en="Type a formula, e.g. R U R′ U′" placeholder="R U R' U'">
+            <button class="btn primary" type="button" data-act="run"><span lang="zh-CN">执行</span><span lang="en">Run</span></button>
+          </div>
+          <p class="pg-msg" id="pg-msg" aria-live="polite"></p>
+          <div>
+            <p class="small" style="margin:0 0 6px"><span lang="zh-CN">已转动</span><span lang="en">Moves so far</span></p>
+            <div class="pg-history" id="pg-history"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="in">
+    <p><span lang="zh-CN">本页根据<a href="http://www.rubik.com.cn/beginner.htm" target="_blank" rel="noopener noreferrer">魔方小站（rubik.com.cn）的入门教程</a>改写。方法、步骤顺序和口诀（小花、T 字、“远切回回”、接孩子放学、小鱼）都来自原教程。原教程的演示是 Flash 和 Java 小程序，现在的浏览器已经无法播放；这里的每一个 3D 演示都用 HTML Canvas 重新绘制。</span><span lang="en">Adapted from the <a href="http://www.rubik.com.cn/beginner.htm" target="_blank" rel="noopener noreferrer">beginner tutorial on 魔方小站 (rubik.com.cn)</a>. The method, the order of the steps and the memory tricks (the daisy, the T shapes, “away, cut, back, back”, the school bus and the fish) come from the original. Its demos were Flash and Java applets, which modern browsers can no longer run; every 3D demo here is redrawn with HTML canvas.</span></p>
+    <div class="footer-nav">
+      <span>© Heqing's Blog · blog.heqing.me</span>
+      <div class="footer-nav-links">
+        <a href="../"><span lang="zh-CN">← 返回博客首页</span><span lang="en">← Back to Blog</span></a>
+        <a href="../posts/00012_Level_of_learning/"><span lang="zh-CN">↩ 返回《学弱、学霸、学神有什么区别》</span><span lang="en">↩ Back to Essay</span></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===== cube-core: pure logic, no DOM ===== */
+const CubeCore = (() => {
+  // Canonical orientation used throughout: U=yellow, D=white, F=red, B=orange, R=green, L=blue
+  const NORMAL = { R: [1, 0, 0], L: [-1, 0, 0], U: [0, 1, 0], D: [0, -1, 0], F: [0, 0, 1], B: [0, 0, -1] };
+  const COLOR_OF_FACE = { U: 'Y', D: 'W', F: 'R', B: 'O', R: 'G', L: 'B' };
+  const FACE_OF_COLOR = { Y: 'U', W: 'D', R: 'F', O: 'B', G: 'R', B: 'L' };
+  // [axis, layers, sign of rotation (about +axis) for an unprimed quarter turn]
+  const DEFS = {
+    U: [1, [1], -1], D: [1, [-1], 1], E: [1, [0], 1], y: [1, [-1, 0, 1], -1], u: [1, [1, 0], -1], d: [1, [-1, 0], 1],
+    R: [0, [1], -1], L: [0, [-1], 1], M: [0, [0], 1], x: [0, [-1, 0, 1], -1], r: [0, [1, 0], -1], l: [0, [-1, 0], 1],
+    F: [2, [1], -1], B: [2, [-1], 1], S: [2, [0], -1], z: [2, [-1, 0, 1], -1], f: [2, [1, 0], -1], b: [2, [-1, 0], 1],
+  };
+
+  const faceOfNormal = (n) => {
+    for (const k in NORMAL) { const m = NORMAL[k]; if (m[0] === n[0] && m[1] === n[1] && m[2] === n[2]) return k; }
+    return null;
+  };
+
+  // integer rotation matrix (row-major 9) about axis by q quarter turns (signed)
+  function rotMat(axis, q) {
+    const a = ((q % 4) + 4) % 4;
+    const c = [1, 0, -1, 0][a], s = [0, 1, 0, -1][a];
+    if (axis === 0) return [1, 0, 0, 0, c, -s, 0, s, c];
+    if (axis === 1) return [c, 0, s, 0, 1, 0, -s, 0, c];
+    return [c, -s, 0, s, c, 0, 0, 0, 1];
+  }
+  const mulMat = (A, B) => {
+    const C = new Array(9);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++)
+      C[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j];
+    return C;
+  };
+  const mulVec = (A, v) => [
+    A[0] * v[0] + A[1] * v[1] + A[2] * v[2],
+    A[3] * v[0] + A[4] * v[1] + A[5] * v[2],
+    A[6] * v[0] + A[7] * v[1] + A[8] * v[2],
+  ];
+  const ID = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+
+  function solved() {
+    const cubies = [];
+    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+      const home = [x, y, z];
+      const stickers = [];
+      if (x) stickers.push(x > 0 ? 'R' : 'L');
+      if (y) stickers.push(y > 0 ? 'U' : 'D');
+      if (z) stickers.push(z > 0 ? 'F' : 'B');
+      cubies.push({ home, pos: home.slice(), rot: ID.slice(), stickers, id: cubies.length });
+    }
+    return cubies;
+  }
+  const clone = (st) => st.map((c) => ({ ...c, pos: c.pos.slice(), rot: c.rot.slice() }));
+
+  // ---- parsing ----
+  // returns [{f, q, text, group}] ; supports (..)N repetition, primes, 2, 2', '2, w-suffix, full-width quotes
+  function parse(str) {
+    if (!str) return [];
+    str = String(str).replace(/[’′‘`´]/g, "'").replace(/[（]/g, '(').replace(/[）]/g, ')');
+    let i = 0, group = 0;
+    function seq(depth) {
+      const out = [];
+      while (i < str.length) {
+        const ch = str[i];
+        if (/\s|,|\./.test(ch)) { i++; continue; }
+        if (ch === '(' || ch === '[') {
+          i++; group++;
+          const g = group; const inner = seq(depth + 1);
+          let n = '';
+          while (i < str.length && /\d/.test(str[i])) n += str[i++];
+          const rep = n ? parseInt(n, 10) : 1;
+          for (let r = 0; r < rep; r++) for (const m of inner) out.push({ ...m, group: g, rep: r });
+          group++;
+          continue;
+        }
+        if (ch === ')' || ch === ']') { i++; if (depth > 0) return out; continue; }
+        let f = ch;
+        if (!DEFS[f]) { throw new Error('Unknown move "' + ch + '" in: ' + str); }
+        i++;
+        let text = f;
+        if (str[i] === 'w' && /[UDFBRL]/.test(f)) { f = f.toLowerCase(); text += 'w'; i++; }
+        let q = 1, prime = false, num = '';
+        while (i < str.length && /['\d]/.test(str[i])) {
+          if (str[i] === "'") prime = !prime; else num += str[i];
+          text += str[i]; i++;
+        }
+        if (num) q = parseInt(num, 10) % 4;
+        if (q === 3) { q = 1; prime = !prime; }
+        if (q === 0) continue;
+        out.push({ f, q: prime ? -q : q, text, group: depth > 0 ? group : 0 });
+      }
+      return out;
+    }
+    return seq(0);
+  }
+  const fmt = (m) => {
+    const base = m.f;
+    if (m.q === 1) return base;
+    if (m.q === -1) return base + "'";
+    if (m.q === 2) return base + '2';
+    return base + "2'";
+  };
+  const invert = (moves) => moves.slice().reverse().map((m) => ({ ...m, q: -m.q, text: fmt({ f: m.f, q: -m.q }) }));
+  const toString = (moves) => moves.map(fmt).join(' ');
+
+  function moveInfo(m) {
+    const d = DEFS[m.f];
+    return { axis: d[0], layers: d[1], q: d[2] * m.q };
+  }
+
+  function apply(st, moves) {
+    if (typeof moves === 'string') moves = parse(moves);
+    if (!Array.isArray(moves)) moves = [moves];
+    for (const m of moves) {
+      const { axis, layers, q } = moveInfo(m);
+      const R = rotMat(axis, q);
+      for (const c of st) {
+        if (layers.includes(c.pos[axis])) { c.pos = mulVec(R, c.pos); c.rot = mulMat(R, c.rot); }
+      }
+    }
+    return st;
+  }
+
+  // current normal of each sticker
+  function stickerNormal(c, homeFace) { return mulVec(c.rot, NORMAL[homeFace]); }
+
+  // facelet coordinates
+  function faceletPos(face, r, c) {
+    switch (face) {
+      case 'F': return [c - 1, 1 - r, 1];
+      case 'B': return [1 - c, 1 - r, -1];
+      case 'R': return [1, 1 - r, 1 - c];
+      case 'L': return [-1, 1 - r, c - 1];
+      case 'U': return [c - 1, 1, r - 1];
+      case 'D': return [c - 1, -1, 1 - r];
+    }
+  }
+  function index(st) { const m = new Map(); for (const c of st) m.set(c.pos.join(','), c); return m; }
+  // returns home face letter (i.e. color identity) of the sticker at face/r/c
+  function stickerAt(st, face, r, c, idx) {
+    idx = idx || index(st);
+    const p = faceletPos(face, r, c);
+    const cub = idx.get(p.join(','));
+    const n = NORMAL[face];
+    for (const h of cub.stickers) {
+      const m = stickerNormal(cub, h);
+      if (m[0] === n[0] && m[1] === n[1] && m[2] === n[2]) return { home: h, cubie: cub };
+    }
+    return null;
+  }
+  // net: {U:[9], ...} of home-face letters
+  function net(st) {
+    const idx = index(st), out = {};
+    for (const f of 'UDFBRL') {
+      out[f] = [];
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) out[f].push(stickerAt(st, f, r, c, idx).home);
+    }
+    return out;
+  }
+  // solved up to whole-cube orientation: each face uniform
+  function isSolved(st) {
+    const n = net(st);
+    return Object.values(n).every((a) => a.every((x) => x === a[4]));
+  }
+
+  // piece lookup by colour letters, e.g. "WBR"
+  function findPiece(st, colors) {
+    const want = colors.toUpperCase().split('').map((c) => FACE_OF_COLOR[c]).sort().join('');
+    return st.find((c) => c.stickers.slice().sort().join('') === want && c.stickers.length === colors.length);
+  }
+
+  // masks: decide if a sticker is shown in colour.  c = cubie, h = home face of sticker
+  const MASKS = {
+    full: () => true,
+    none: () => false,
+    centers: (c) => c.stickers.length === 1,
+    edges: (c) => c.stickers.length === 2,
+    corners: (c) => c.stickers.length === 3,
+    cross: (c) => c.stickers.length === 1 || (c.stickers.length === 2 && c.stickers.includes('D')),
+    f1l: (c) => c.stickers.length === 1 || c.stickers.includes('D'),
+    f2l: (c) => c.stickers.length === 1 || !c.stickers.includes('U'),
+    'll-eo': (c, h) => c.stickers.length === 1 || !c.stickers.includes('U') || (c.stickers.length === 2 && h === 'U'),
+    'll-o': (c, h) => c.stickers.length === 1 || !c.stickers.includes('U') || h === 'U',
+    'll-cp': (c, h) => c.stickers.length === 1 || !c.stickers.includes('U') || h === 'U' || c.stickers.length === 3,
+  };
+
+  return { DEFS, NORMAL, COLOR_OF_FACE, FACE_OF_COLOR, MASKS, parse, fmt, invert, toString, apply, solved, clone,
+    net, isSolved, stickerAt, findPiece, moveInfo, rotMat, mulMat, mulVec, faceOfNormal, stickerNormal, ID };
+})();
+if (typeof module !== 'undefined') module.exports = CubeCore;
+
+/* ===== state builder shared by players and diagrams ===== */
+const CubeBuild = (() => {
+  const C = CubeCore;
+  const ROTS = ['', 'y', 'y2', "y'", 'x', 'x y', 'x y2', "x y'", 'x2', 'x2 y', 'x2 y2', "x2 y'",
+    "x'", "x' y", "x' y2", "x' y'", 'z', 'z y', 'z y2', "z y'", "z'", "z' y", "z' y2", "z' y'"];
+  const centerAt = (s, face) => {
+    const n = C.NORMAL[face];
+    return s.find((c) => c.stickers.length === 1 && c.pos[0] === n[0] && c.pos[1] === n[1] && c.pos[2] === n[2]).stickers[0];
+  };
+  // start = solved, rotated so that after base+setup the centres match `hold` (default: yellow up, red front)
+  function start(cfg) {
+    const moves = C.parse(cfg.alg || '');
+    const setupMoves = cfg.setup != null ? C.parse(cfg.setup) : C.invert(moves);
+    const baseMoves = C.parse(cfg.base || '');
+    const target = C.apply(C.solved(), cfg.hold || '');
+    const tU = centerAt(target, 'U'), tF = centerAt(target, 'F');
+    for (const r of ROTS) {
+      const s = C.apply(C.solved(), r);
+      C.apply(s, baseMoves); C.apply(s, setupMoves);
+      if (centerAt(s, 'U') === tU && centerAt(s, 'F') === tF) return { start: s, moves };
+    }
+    throw new Error('orientation');
+  }
+  return { start, centerAt };
+})();
+if (typeof module !== 'undefined') module.exports.CubeBuild = CubeBuild;
+
+/* ===== app: renderer, interaction, components ===== */
+(() => {
+  'use strict';
+  const C = CubeCore;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- i18n ---------- */
+  const UI = {
+    zh: {
+      play: '播放', pause: '暂停', reset: '回到开始', back: '后退一步', fwd: '前进一步', speed: '播放速度',
+      hintPlayer: '拖动可以换个角度看', hintFree: '拖动色块转动，拖动空白处换角度',
+      badMove: '看不懂这一步：', empty: '先输入一个公式', title: '三阶魔方入门教程：七步还原（层先法）',
+      history: '已转动', none: '还没有转动',
+    },
+    en: {
+      play: 'Play', pause: 'Pause', reset: 'Back to start', back: 'Step back', fwd: 'Step forward', speed: 'Playback speed',
+      hintPlayer: 'Drag to look around', hintFree: 'Drag a sticker to turn it, drag the background to look around',
+      badMove: 'Can’t read this move: ', empty: 'Type a formula first', title: 'Rubik’s Cube for beginners: seven steps, layer by layer',
+      history: 'Moves so far', none: 'No moves yet',
+    },
+  };
+  let LANG = 'zh';
+  const tr = (k) => UI[LANG][k];
+  function pickLang() {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q === 'zh' || q === 'en') return q;
+    try { const s = localStorage.getItem('cube-lang'); if (s === 'zh' || s === 'en') return s; } catch (e) { /* ignore */ }
+    return 'zh';
+  }
+  function setLang(l, remember) {
+    LANG = l;
+    document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+    document.documentElement.dataset.lang = l;
+    document.title = tr('title');
+    document.querySelectorAll('[data-zh][data-en]').forEach((el) => { el.textContent = el.dataset[l]; });
+    document.querySelectorAll('[data-ph-zh]').forEach((el) => { el.placeholder = el.dataset[l === 'zh' ? 'phZh' : 'phEn']; });
+    if (remember) { try { localStorage.setItem('cube-lang', l); } catch (e) { /* ignore */ } }
+    document.dispatchEvent(new CustomEvent('langchange'));
+  }
+
+  /* ---------- small math ---------- */
+  const mul = C.mulMat, mv = C.mulVec;
+  const T3 = (M) => [M[0], M[3], M[6], M[1], M[4], M[7], M[2], M[5], M[8]];
+  function rotF(axis, deg) {
+    const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    if (axis === 0) return [1, 0, 0, 0, c, -s, 0, s, c];
+    if (axis === 1) return [c, 0, s, 0, 1, 0, -s, 0, c];
+    return [c, -s, 0, s, c, 0, 0, 0, 1];
+  }
+  const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+  const key = (p) => p[0] + ',' + p[1] + ',' + p[2];
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  /* ---------- colours ---------- */
+  const COL = { U: [255, 210, 0], D: [250, 250, 248], F: [200, 22, 52], B: [255, 106, 0], R: [0, 160, 92], L: [0, 82, 190], X: [146, 152, 160] };
+  const BODY = [24, 26, 30];
+  const LIGHT = norm([-0.42, 0.78, 0.62]);
+  const shadeCache = new Map();
+  function shade(rgb, k) {
+    const kk = Math.round(k * 40) / 40;
+    const id = rgb.join() + '|' + kk;
+    let s = shadeCache.get(id);
+    if (!s) { s = 'rgb(' + rgb.map((v) => Math.round(v * kk)).join(',') + ')'; shadeCache.set(id, s); }
+    return s;
+  }
+
+  /* ---------- face geometry (cubie-local) ---------- */
+  const FACES = (() => {
+    const defs = [[[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [1, 0, 0], [0, 0, -1]],
+      [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]];
+    const ins = 0.075, half = 0.5 - ins, rad = 0.135, seg = 4;
+    const round = [];
+    const cs = [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]];
+    for (const [sx, sy, a0] of cs) {
+      for (let i = 0; i <= seg; i++) {
+        const a = (a0 + (90 * i) / seg) * Math.PI / 180;
+        round.push([sx * (half - rad) + rad * Math.cos(a), sy * (half - rad) + rad * Math.sin(a)]);
+      }
+    }
+    return defs.map(([n, t1, t2]) => {
+      const P = (u, v) => [0.5 * n[0] + u * t1[0] + v * t2[0], 0.5 * n[1] + u * t1[1] + v * t2[1], 0.5 * n[2] + u * t1[2] + v * t2[2]];
+      const face = C.faceOfNormal(n);
+      return { n, face, quad: [P(-0.5, -0.5), P(0.5, -0.5), P(0.5, 0.5), P(-0.5, 0.5)], round: round.map(([u, v]) => P(u, v)) };
+    });
+  })();
+
+  /* ---------- renderer ---------- */
+  class Renderer {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.state = C.solved();
+      this.pitch = 26; this.yaw = -36;
+      this.mask = C.MASKS.full;
+      this.focus = new Set();
+      this.anim = null;
+      this.gen = 0;
+      this.D = 8.5;
+      this.W = 0; this.H = 0;
+      this.hits = [];
+    }
+    setMask(name) { this.mask = C.MASKS[name] || C.MASKS.full; }
+    setFocus(list, state) {
+      this.focus = new Set();
+      (list || '').split(/[\s,]+/).filter(Boolean).forEach((cols) => { const p = C.findPiece(state || this.state, cols); if (p) this.focus.add(p.id); });
+    }
+    resize() {
+      const r = this.canvas.getBoundingClientRect();
+      if (!r.width) return false;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+      if (W !== this.W || H !== this.H) { this.canvas.width = W; this.canvas.height = H; this.W = W; this.H = H; }
+      this.dpr = dpr;
+      return true;
+    }
+    view() { return mul(rotF(0, this.pitch), rotF(1, this.yaw)); }
+    project(w) {
+      const s = this.f / (this.D - w[2]);
+      return [this.cx + w[0] * s, this.cy - w[1] * s];
+    }
+    draw() {
+      if (!this.W && !this.resize()) return;
+      const ctx = this.ctx, W = this.W, H = this.H;
+      const S = Math.min(W, H);
+      this.f = S * 0.5 * 0.80 * (this.D - 1.7) / 2.55;
+      this.cx = W / 2; this.cy = H / 2 - S * 0.02;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      // soft contact shadow
+      const g = ctx.createRadialGradient(this.cx, this.cy + S * 0.39, 1, this.cx, this.cy + S * 0.39, S * 0.36);
+      g.addColorStop(0, 'rgba(20,28,40,0.20)'); g.addColorStop(1, 'rgba(20,28,40,0)');
+      ctx.fillStyle = g;
+      ctx.save(); ctx.translate(this.cx, this.cy + S * 0.39); ctx.scale(1, 0.22); ctx.translate(-this.cx, -(this.cy + S * 0.39));
+      ctx.beginPath(); ctx.arc(this.cx, this.cy + S * 0.39, S * 0.36, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+
+      const V = this.view();
+      const eyeC = mv(T3(V), [0, 0, this.D]);
+      const a = this.anim;
+      let groups;
+      if (!a) groups = [{ cubies: this.state, M: V, eye: eyeC, moving: false }];
+      else {
+        const A = rotF(a.axis, a.angle), MA = mul(V, A), eyeA = mv(T3(A), eyeC);
+        if (a.layers.length === 3) groups = [{ cubies: this.state, M: MA, eye: eyeA, moving: true }];
+        else {
+          const ea = eyeC[a.axis];
+          groups = [-1, 0, 1].sort((s1, s2) => Math.abs(s2 - ea) - Math.abs(s1 - ea)).map((s) => {
+            const m = a.layers.includes(s);
+            return { cubies: this.state.filter((c) => c.pos[a.axis] === s), M: m ? MA : V, eye: m ? eyeA : eyeC, moving: m };
+          });
+        }
+      }
+      const occ = { true: new Set(), false: new Set() };
+      for (const gr of groups) for (const c of gr.cubies) occ[gr.moving].add(key(c.pos));
+      this.hits = [];
+      ctx.lineJoin = 'round';
+      for (const gr of groups) {
+        const e = gr.eye;
+        const d = (p) => Math.abs(p[0] - e[0]) + Math.abs(p[1] - e[1]) + Math.abs(p[2] - e[2]);
+        const list = gr.cubies.slice().sort((p, q) => d(q.pos) - d(p.pos));
+        for (const c of list) this.drawCubie(c, gr, occ[gr.moving]);
+      }
+    }
+    drawCubie(c, gr, occ) {
+      const ctx = this.ctx;
+      const RM = mul(gr.M, c.rot), PM = mv(gr.M, c.pos);
+      const tw = (q) => [PM[0] + RM[0] * q[0] + RM[1] * q[1] + RM[2] * q[2], PM[1] + RM[3] * q[0] + RM[4] * q[1] + RM[5] * q[2], PM[2] + RM[6] * q[0] + RM[7] * q[1] + RM[8] * q[2]];
+      const e = gr.eye;
+      const focused = this.focus.has(c.id);
+      for (const F of FACES) {
+        const N = mv(c.rot, F.n);
+        if (occ.has(key([c.pos[0] + N[0], c.pos[1] + N[1], c.pos[2] + N[2]]))) continue;
+        const fc = [c.pos[0] + 0.5 * N[0], c.pos[1] + 0.5 * N[1], c.pos[2] + 0.5 * N[2]];
+        if (N[0] * (e[0] - fc[0]) + N[1] * (e[1] - fc[1]) + N[2] * (e[2] - fc[2]) <= 1e-6) continue;
+        const nv = mv(gr.M, N);
+        const lam = Math.max(0, nv[0] * LIGHT[0] + nv[1] * LIGHT[1] + nv[2] * LIGHT[2]);
+        const k = 0.58 + 0.42 * lam;
+        const quad = F.quad.map((q) => this.project(tw(q)));
+        ctx.beginPath();
+        ctx.moveTo(quad[0][0], quad[0][1]);
+        for (let i = 1; i < 4; i++) ctx.lineTo(quad[i][0], quad[i][1]);
+        ctx.closePath();
+        const body = shade(BODY, 0.75 + 0.35 * lam);
+        ctx.fillStyle = body; ctx.fill();
+        ctx.strokeStyle = body; ctx.lineWidth = 1.2; ctx.stroke();
+        const h = c.stickers.includes(F.face) ? F.face : null;
+        if (!h) continue;
+        const show = this.mask(c, h);
+        const col = show ? COL[h] : COL.X;
+        const poly = F.round.map((q) => this.project(tw(q)));
+        ctx.beginPath();
+        ctx.moveTo(poly[0][0], poly[0][1]);
+        for (let i = 1; i < poly.length; i++) ctx.lineTo(poly[i][0], poly[i][1]);
+        ctx.closePath();
+        ctx.fillStyle = shade(col, show ? k : 0.5 + 0.5 * k);
+        ctx.fill();
+        if (focused && show) {
+          ctx.lineWidth = Math.max(2, this.f * 0.022);
+          ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+          ctx.stroke();
+        }
+        this.hits.push({ poly, c, N });
+      }
+    }
+    hitTest(x, y) {
+      for (let i = this.hits.length - 1; i >= 0; i--) {
+        const p = this.hits[i].poly;
+        let inside = false;
+        for (let a = 0, b = p.length - 1; a < p.length; b = a++) {
+          if ((p[a][1] > y) !== (p[b][1] > y) && x < ((p[b][0] - p[a][0]) * (y - p[a][1])) / (p[b][1] - p[a][1]) + p[a][0]) inside = !inside;
+        }
+        if (inside) return this.hits[i];
+      }
+      return null;
+    }
+    screenDir(pos, dir) {
+      const V = this.view();
+      const p0 = this.project(mv(V, pos));
+      const p1 = this.project(mv(V, [pos[0] + dir[0] * 0.8, pos[1] + dir[1] * 0.8, pos[2] + dir[2] * 0.8]));
+      return [p1[0] - p0[0], p1[1] - p0[1]];
+    }
+    animate(move, ms) {
+      const { axis, layers, q } = C.moveInfo(move);
+      const gen = ++this.gen;
+      return new Promise((resolve) => {
+        if (ms <= 0) { C.apply(this.state, [move]); this.anim = null; this.draw(); resolve(true); return; }
+        const t0 = performance.now();
+        this.anim = { axis, layers, angle: 0 };
+        const step = (now) => {
+          if (gen !== this.gen) { resolve(false); return; }
+          const t = Math.min(1, (now - t0) / ms);
+          this.anim.angle = q * 90 * ease(t);
+          if (t < 1) { this.draw(); requestAnimationFrame(step); } else {
+            this.anim = null; C.apply(this.state, [move]); this.draw(); resolve(true);
+          }
+        };
+        requestAnimationFrame(step);
+      });
+    }
+    cancel() { this.gen++; this.anim = null; }
+  }
+
+  // which move does a drag on a sticker mean?
+  function dragToMove(r, hit, dx, dy) {
+    const N = hit.N, P = hit.c.pos;
+    const base = [P[0] + 0.5 * N[0], P[1] + 0.5 * N[1], P[2] + 0.5 * N[2]];
+    const len = Math.hypot(dx, dy);
+    let best = null;
+    for (let i = 0; i < 3; i++) {
+      if (N[i] !== 0) continue;
+      for (const s of [1, -1]) {
+        const d = [0, 0, 0]; d[i] = s;
+        const sv = r.screenDir(base, d);
+        const sl = Math.hypot(sv[0], sv[1]);
+        if (sl < 1e-3) continue;
+        const score = (sv[0] * dx + sv[1] * dy) / (sl * len);
+        if (!best || score > best.score) best = { score, d };
+      }
+    }
+    if (!best) return null;
+    const d = best.d;
+    const a = [N[1] * d[2] - N[2] * d[1], N[2] * d[0] - N[0] * d[2], N[0] * d[1] - N[1] * d[0]];
+    const j = a.findIndex((v) => v !== 0), sgn = a[j];
+    const layer = P[j];
+    const letter = Object.keys(C.DEFS).find((L) => C.DEFS[L][0] === j && C.DEFS[L][1].length === 1 && C.DEFS[L][1][0] === layer);
+    const q = sgn * C.DEFS[letter][2];
+    return { f: letter, q, text: C.fmt({ f: letter, q }) };
+  }
+
+  /* ---------- stage: canvas + pointer handling ---------- */
+  class Stage {
+    constructor(host, opts) {
+      this.opts = opts;
+      this.wrap = document.createElement('div');
+      this.wrap.className = 'cp-stage';
+      this.canvas = document.createElement('canvas');
+      this.canvas.setAttribute('aria-hidden', 'true');
+      this.wrap.appendChild(this.canvas);
+      host.appendChild(this.wrap);
+      this.r = new Renderer(this.canvas);
+      if (opts.view) { const [p, y] = opts.view.split(',').map(Number); this.r.pitch = p; this.r.yaw = y; }
+      this.home = [this.r.pitch, this.r.yaw];
+      this.queue = [];
+      this.running = false;
+      this.speed = 1;
+      this.bindPointer();
+      new ResizeObserver(() => { if (this.r.resize()) this.redraw(); }).observe(this.wrap);
+    }
+    redraw() { if (!this.r.anim) this.r.draw(); }
+    bindPointer() {
+      const cv = this.canvas;
+      let st = null;
+      cv.addEventListener('pointerdown', (ev) => {
+        if (ev.button !== 0) return;
+        const rect = cv.getBoundingClientRect(), dpr = this.r.dpr || 1;
+        const x = (ev.clientX - rect.left) * dpr, y = (ev.clientY - rect.top) * dpr;
+        const hit = this.opts.turnable && !this.r.anim ? this.r.hitTest(x, y) : null;
+        st = { x0: ev.clientX, y0: ev.clientY, lx: ev.clientX, ly: ev.clientY, hit, mode: null, id: ev.pointerId };
+        try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+      });
+      cv.addEventListener('pointermove', (ev) => {
+        if (!st || ev.pointerId !== st.id) return;
+        const dx = ev.clientX - st.x0, dy = ev.clientY - st.y0;
+        if (!st.mode && Math.hypot(dx, dy) > 7) st.mode = st.hit ? 'turn' : 'orbit';
+        if (st.mode === 'turn') {
+          const dpr = this.r.dpr || 1;
+          const m = dragToMove(this.r, st.hit, dx * dpr, dy * dpr);
+          st.mode = 'done';
+          if (m && this.opts.onTurn) this.opts.onTurn(m);
+        } else if (st.mode === 'orbit') {
+          this.r.yaw += (ev.clientX - st.lx) * 0.45;
+          this.r.pitch = Math.max(-88, Math.min(88, this.r.pitch + (ev.clientY - st.ly) * 0.45));
+          this.redraw();
+        }
+        st.lx = ev.clientX; st.ly = ev.clientY;
+      });
+      const end = (ev) => {
+        if (!st || ev.pointerId !== st.id) return;
+        if (!st.mode && ev.type === 'pointerup' && this.opts.onTap) this.opts.onTap();
+        st = null;
+      };
+      cv.addEventListener('pointerup', end);
+      cv.addEventListener('pointercancel', end);
+      cv.addEventListener('dblclick', () => { [this.r.pitch, this.r.yaw] = this.home; this.redraw(); });
+    }
+    duration(m) {
+      const base = reduceMotion ? 110 : 340;
+      const big = Math.abs(m.q) === 2 ? 1.45 : 1;
+      const whole = /[xyz]/.test(m.f) ? 1.25 : 1;
+      return (base * big * whole) / this.speed;
+    }
+    run(move, ms) { return this.r.animate(move, ms == null ? this.duration(move) : ms); }
+    enqueue(moves, ms, silent) {
+      this.queue.push(...moves.map((m) => ({ m, ms, silent })));
+      if (!this.running) this.pump();
+    }
+    async pump() {
+      this.running = true;
+      while (this.queue.length) {
+        const { m, ms, silent } = this.queue.shift();
+        const ok = await this.run(m, ms);
+        if (!ok) break;
+        if (!silent && this.opts.onMoveDone) this.opts.onMoveDone(m);
+      }
+      this.running = false;
+    }
+    stop() { this.queue = []; this.r.cancel(); this.running = false; }
+    setState(s) { this.stop(); this.r.state = C.clone(s); this.r.draw(); }
+  }
+
+  /* ---------- icons ---------- */
+  const ICON = {
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>',
+    back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.4v14H6zM19 5.5v13L9.6 12z"/></svg>',
+    fwd: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 5H18v14h-2.4zM5 5.5v13L14.4 12z"/></svg>',
+    reset: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.8 8.6h2.5A4.6 4.6 0 1 0 12 7.4V10L7.6 6.2 12 2.4z"/></svg>',
+  };
+
+  /* ---------- <cube-player> ---------- */
+  class CubePlayer extends HTMLElement {
+    connectedCallback() {
+      if (this._init) return;
+      this._init = true;
+      const mode = this.getAttribute('mode') || 'player';
+      this.mode = mode;
+      this.classList.add('cp', 'cp-' + mode);
+      this.stage = new Stage(this, {
+        view: this.getAttribute('view'),
+        turnable: mode === 'free',
+        onTap: mode === 'player' ? () => this.toggle() : null,
+        onTurn: mode === 'free' ? (m) => this.userMove(m) : null,
+        onMoveDone: mode === 'free' ? (m) => this.dispatchEvent(new CustomEvent('cubemove', { detail: m })) : null,
+      });
+      if (mode === 'player') this.buildControls();
+      if (mode === 'free') {
+        const hint = document.createElement('p');
+        hint.className = 'cp-hint';
+        this.hintEl = hint;
+        this.appendChild(hint);
+      }
+      this.load(this.cfgFromAttrs(this));
+      document.addEventListener('langchange', () => this.relabel());
+      this.relabel();
+      if (mode === 'player') {
+        this.tabIndex = 0;
+        this.addEventListener('keydown', (ev) => {
+          if (ev.target !== this) return;
+          if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); this.toggle(); }
+          else if (ev.key === 'ArrowRight') { ev.preventDefault(); this.pause(); this.forward(); }
+          else if (ev.key === 'ArrowLeft') { ev.preventDefault(); this.pause(); this.backward(); }
+          else if (ev.key === 'Home') { ev.preventDefault(); this.reset(); }
+        });
+      }
+    }
+    cfgFromAttrs(el) {
+      const g = (n) => (el.getAttribute ? el.getAttribute(n) : null);
+      return {
+        alg: g('alg') || '', setup: g('setup'), base: g('base') || '', hold: g('hold') || '',
+        mask: g('mask') || 'full', focus: g('focus') || '', labelsZh: g('labels-zh') || '', labelsEn: g('labels-en') || '',
+      };
+    }
+    load(cfg) {
+      this.cfg = cfg;
+      const { start, moves } = CubeBuild.start(cfg);
+      this.start = start;
+      this.moves = this.mode === 'player' ? moves : [];
+      this.i = 0;
+      this.playing = false;
+      this.stage.r.setMask(cfg.mask);
+      this.stage.r.setFocus(cfg.focus, start);
+      this.stage.setState(start);
+      if (this.algEl) this.renderChips();
+      this.updateButtons();
+    }
+    setMask(m) { this.cfg.mask = m; this.stage.r.setMask(m); this.stage.redraw(); }
+    buildControls() {
+      this.algEl = document.createElement('div');
+      this.algEl.className = 'cp-alg';
+      this.appendChild(this.algEl);
+      const bar = document.createElement('div');
+      bar.className = 'cp-bar';
+      const mk = (act, html) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cp-btn cp-' + act; b.dataset.act = act; b.innerHTML = html; bar.appendChild(b); return b; };
+      this.bReset = mk('reset', ICON.reset);
+      this.bBack = mk('back', ICON.back);
+      this.bPlay = mk('play', ICON.play);
+      this.bFwd = mk('fwd', ICON.fwd);
+      this.bSpeed = mk('speed', '1×');
+      this.counter = document.createElement('span');
+      this.counter.className = 'cp-count';
+      bar.appendChild(this.counter);
+      bar.addEventListener('click', (ev) => {
+        const b = ev.target.closest('button'); if (!b) return;
+        const act = b.dataset.act;
+        if (act === 'play') this.toggle();
+        else if (act === 'reset') this.reset();
+        else if (act === 'back') { this.pause(); this.backward(); }
+        else if (act === 'fwd') { this.pause(); this.forward(); }
+        else if (act === 'speed') {
+          const seq = [1, 2, 0.5];
+          this.stage.speed = seq[(seq.indexOf(this.stage.speed) + 1) % seq.length];
+          b.textContent = (this.stage.speed === 0.5 ? '½' : this.stage.speed) + '×';
+        }
+      });
+      this.appendChild(bar);
+    }
+    labels() {
+      const raw = LANG === 'zh' ? this.cfg.labelsZh : this.cfg.labelsEn;
+      return raw ? raw.split('|') : [];
+    }
+    renderChips() {
+      const labs = this.labels();
+      const el = this.algEl;
+      el.innerHTML = '';
+      let lastGroup = null;
+      this.moves.forEach((m, i) => {
+        if (lastGroup !== null && m.group !== lastGroup) { const sp = document.createElement('span'); sp.className = 'cp-gap'; el.appendChild(sp); }
+        lastGroup = m.group;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cp-mv';
+        b.dataset.i = i;
+        const mt = document.createElement('b');
+        mt.textContent = m.text.replace(/'/g, '′');
+        b.appendChild(mt);
+        if (labs[i]) { const s = document.createElement('small'); s.textContent = labs[i]; b.appendChild(s); b.classList.add('has-label'); }
+        b.addEventListener('click', () => { this.pause(); this.jump(i + 1); });
+        el.appendChild(b);
+      });
+      this.chips = [...el.querySelectorAll('.cp-mv')];
+      this.paintChips();
+    }
+    paintChips(cur) {
+      if (!this.chips) return;
+      this.chips.forEach((b, i) => {
+        b.classList.toggle('done', i < this.i);
+        b.classList.toggle('cur', i === cur);
+      });
+      if (this.counter) this.counter.textContent = this.i + ' / ' + this.moves.length;
+    }
+    updateButtons() {
+      if (!this.bPlay) return;
+      this.bPlay.innerHTML = this.playing ? ICON.pause : ICON.play;
+      this.bPlay.setAttribute('aria-label', this.playing ? tr('pause') : tr('play'));
+      this.bPlay.title = this.bPlay.getAttribute('aria-label');
+      this.bPlay.classList.toggle('on', this.playing);
+      this.paintChips();
+    }
+    relabel() {
+      if (this.hintEl) this.hintEl.textContent = this.mode === 'free' ? tr('hintFree') : tr('hintPlayer');
+      if (this.bReset) {
+        for (const [b, k] of [[this.bReset, 'reset'], [this.bBack, 'back'], [this.bFwd, 'fwd'], [this.bSpeed, 'speed']]) { b.setAttribute('aria-label', tr(k)); b.title = tr(k); }
+        this.updateButtons();
+        this.renderChips();
+      }
+    }
+    async forward() {
+      if (this.busy || this.i >= this.moves.length) return false;
+      this.busy = true;
+      const i = this.i;
+      this.paintChips(i);
+      const ok = await this.stage.run(this.moves[i]);
+      this.busy = false;
+      if (!ok) return false;
+      this.i = i + 1;
+      this.paintChips();
+      return true;
+    }
+    async backward() {
+      if (this.busy || this.i <= 0) return false;
+      this.busy = true;
+      const i = this.i - 1;
+      this.paintChips(i);
+      const ok = await this.stage.run(C.invert([this.moves[i]])[0]);
+      this.busy = false;
+      if (!ok) return false;
+      this.i = i;
+      this.paintChips();
+      return true;
+    }
+    jump(n) {
+      this.stage.stop();
+      this.busy = false;
+      const s = C.clone(this.start);
+      C.apply(s, this.moves.slice(0, n));
+      this.stage.setState(s);
+      this.i = n;
+      this.paintChips();
+    }
+    reset() { this.pause(); this.jump(0); }
+    pause() { if (this.playing) { this.playing = false; this.updateButtons(); } }
+    toggle() { if (this.playing) this.pause(); else this.play(); }
+    async play() {
+      if (this.mode !== 'player' || !this.moves.length) return;
+      if (this.i >= this.moves.length) { this.jump(0); await new Promise((r) => setTimeout(r, 350)); }
+      this.playing = true;
+      this.updateButtons();
+      while (this.playing && this.i < this.moves.length) {
+        const ok = await this.forward();
+        if (!ok) break;
+        if (this.playing) await new Promise((r) => setTimeout(r, (reduceMotion ? 60 : 130) / this.stage.speed));
+      }
+      this.playing = false;
+      this.updateButtons();
+    }
+    // free mode API
+    userMove(m) { this.stage.enqueue([m]); }
+    perform(moves, ms, silent) { this.stage.enqueue(moves, ms, silent); }
+    resetFree() { this.stage.setState(C.solved()); this.dispatchEvent(new CustomEvent('cubereset')); }
+    flash(moves) { this.stage.setState(C.apply(C.solved(), moves)); }
+  }
+  customElements.define('cube-player', CubePlayer);
+
+  /* ---------- <ll-diagram>: top view of the last layer ---------- */
+  class LLDiagram extends HTMLElement {
+    connectedCallback() {
+      if (this._init) return; this._init = true;
+      const src = this.hasAttribute('alg') || this.hasAttribute('setup') ? this : this.closest('[data-alg]');
+      const get = (n) => (src === this ? this.getAttribute(n) : src.dataset[n.replace(/-([a-z])/g, (m, c) => c.toUpperCase())]);
+      const cfg = { alg: get('alg') || '', setup: get('setup'), base: get('base') || '', hold: get('hold') || '' };
+      const mask = C.MASKS[this.getAttribute('mask') || (src !== this && src.dataset.mask) || 'full'];
+      const arrows = this.getAttribute('arrows');
+      const { start } = CubeBuild.start(cfg);
+      this.innerHTML = this.svg(start, mask, arrows);
+    }
+    svg(s, mask, arrows) {
+      const hex = (h, show) => { const c = show ? COL[h] : COL.X; return 'rgb(' + c.join(',') + ')'; };
+      const at = (f, r, c) => { const x = C.stickerAt(s, f, r, c); return hex(x.home, mask(x.cubie, x.home)); };
+      const cell = 22, o = 17;
+      let out = '<svg viewBox="0 0 100 100" role="img" aria-hidden="true">';
+      out += '<rect x="14.5" y="14.5" width="71" height="71" rx="5" fill="#17191c"/>';
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) out += `<rect x="${o + c * cell + 1}" y="${o + r * cell + 1}" width="${cell - 2}" height="${cell - 2}" rx="3.2" fill="${at('U', r, c)}"/>`;
+      const strip = (x, y, w, h, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.4" fill="${fill}" stroke="#17191c" stroke-width="1.6"/>`;
+      for (let i = 0; i < 3; i++) {
+        out += strip(o + i * cell + 2, 4.5, cell - 4, 8, at('B', 0, 2 - i));
+        out += strip(o + i * cell + 2, 87.5, cell - 4, 8, at('F', 0, i));
+        out += strip(4.5, o + i * cell + 2, 8, cell - 4, at('L', 0, i));
+        out += strip(87.5, o + i * cell + 2, 8, cell - 4, at('R', 0, 2 - i));
+      }
+      if (arrows) out += this.arrows(s, arrows, o, cell);
+      return out + '</svg>';
+    }
+    arrows(s, type, o, cell) {
+      const want = type === 'corners' ? 3 : 2;
+      const centre = {};
+      for (const f of 'UDFBRL') centre[CubeBuild.centerAt(s, f)] = C.NORMAL[f];
+      const pts = (p) => [o + (p[0] + 1) * cell + cell / 2, o + (p[2] + 1) * cell + cell / 2];
+      const moves = [];
+      for (const c of s) {
+        if (c.stickers.length !== want || c.pos[1] !== 1) continue;
+        const tgt = [0, 0, 0];
+        for (const h of c.stickers) { const n = centre[h]; tgt[0] += n[0]; tgt[1] += n[1]; tgt[2] += n[2]; }
+        if (key(tgt) !== key(c.pos)) moves.push([c.pos, tgt]);
+      }
+      let out = '<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#17191c"/></marker></defs>';
+      const done = new Set();
+      for (const [a, b] of moves) {
+        const back = moves.some(([x, y]) => key(x) === key(b) && key(y) === key(a));
+        const id = [key(a), key(b)].sort().join('|');
+        if (back && done.has(id)) continue;
+        done.add(id);
+        const [x1, y1] = pts(a), [x2, y2] = pts(b);
+        const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, sh = 6.5;
+        const p = [x1 + ux * sh, y1 + uy * sh, x2 - ux * sh, y2 - uy * sh].map((v) => v.toFixed(2));
+        const line = `M${p[0]} ${p[1]}L${p[2]} ${p[3]}`;
+        out += `<path d="${line}" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".9"/>`;
+        out += `<path d="${line}" stroke="#17191c" stroke-width="2.2" stroke-linecap="round" fill="none" marker-end="url(#ah)"${back ? ' marker-start="url(#ah)"' : ''}/>`;
+      }
+      return out;
+    }
+  }
+  customElements.define('ll-diagram', LLDiagram);
+
+  /* ---------- page wiring ---------- */
+  function initDigits() {
+    const BMP = { 0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 4: '101101111001001', 5: '111100111001111', 6: '111100111101111', 7: '111001001001001' };
+    const MIX = ['F', 'R', 'B', 'L'];
+    document.querySelectorAll('.digit').forEach((el) => {
+      const n = el.dataset.n, face = el.dataset.face;
+      el.setAttribute('aria-hidden', 'true');
+      let k = 0;
+      el.innerHTML = BMP[n].split('').map((b) => {
+        const f = face === 'mix' ? MIX[(k++) % 4] : face;
+        return `<i${b === '1' ? ` style="background:rgb(${COL[f].join(',')})"` : ''}></i>`;
+      }).join('');
+    });
+  }
+
+  function initCases() {
+    document.querySelectorAll('.cases').forEach((box) => {
+      const player = document.getElementById(box.dataset.target);
+      const select = (b, scroll) => {
+        box.querySelectorAll('.case').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+        const d = b.dataset;
+        player.load({ alg: d.alg || '', setup: d.setup, base: d.base || '', hold: d.hold || '', mask: d.mask || player.cfg.mask, focus: d.focus || '', labelsZh: d.labelsZh || '', labelsEn: d.labelsEn || '' });
+        const cap = document.getElementById(box.dataset.caption);
+        if (cap) cap.innerHTML = b.querySelector('.case-note') ? b.querySelector('.case-note').innerHTML : '';
+        if (!scroll) return;
+        const r = player.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > innerHeight) player.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+      };
+      box.addEventListener('click', (ev) => { const b = ev.target.closest('.case'); if (b) select(b, true); });
+      const first = box.querySelector('.case[aria-pressed="true"]') || box.querySelector('.case');
+      if (first) select(first, false);
+    });
+  }
+
+  function initMaskButtons() {
+    document.querySelectorAll('[data-mask-target]').forEach((box) => {
+      const p = document.getElementById(box.dataset.maskTarget);
+      box.addEventListener('click', (ev) => {
+        const b = ev.target.closest('button[data-mask]'); if (!b) return;
+        box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+        p.setMask(b.dataset.mask);
+      });
+    });
+  }
+
+  function initNotation() {
+    const pad = document.getElementById('notation-pad');
+    const cube = document.getElementById('notation-cube');
+    const out = document.getElementById('notation-said');
+    if (!pad) return;
+    const say = {
+      zh: { U: '上面', D: '下面', F: '前面', B: '后面', R: '右面', L: '左面', x: '整个魔方（像 R 那样）', y: '整个魔方（像 U 那样）', z: '整个魔方（像 F 那样）', M: '左右之间的中间层（像 L 那样）' },
+      en: { U: 'the top face', D: 'the bottom face', F: 'the front face', B: 'the back face', R: 'the right face', L: 'the left face', x: 'the whole cube (like R)', y: 'the whole cube (like U)', z: 'the whole cube (like F)', M: 'the middle slice between L and R (like L)' },
+    };
+    let last = null;
+    const describe = () => {
+      if (!last) { out.textContent = ''; return; }
+      const f = last.f, q = last.q, w = say[LANG][f];
+      const turn = LANG === 'zh' ? (q === 1 ? '顺时针转 90°' : q === -1 ? '逆时针转 90°' : '转 180°') : (q === 1 ? 'turns 90° clockwise' : q === -1 ? 'turns 90° counterclockwise' : 'turns 180°');
+      out.innerHTML = `<b>${last.text.replace(/'/g, '′')}</b> ` + (LANG === 'zh' ? `${w}${turn}` : `${w} ${turn}`);
+    };
+    pad.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-move]'); if (!b) return;
+      const m = C.parse(b.dataset.move)[0];
+      last = m; describe();
+      cube.flash('');
+      setTimeout(() => cube.perform([m]), 60);
+    });
+    document.addEventListener('langchange', describe);
+  }
+
+  function randomScramble(n) {
+    const faces = ['U', 'D', 'F', 'B', 'R', 'L'], axis = { U: 1, D: 1, F: 2, B: 2, R: 0, L: 0 };
+    const out = [];
+    let prev = null, prev2 = null;
+    while (out.length < n) {
+      const f = faces[Math.floor(Math.random() * 6)];
+      if (f === prev) continue;
+      if (prev && axis[f] === axis[prev] && f === prev2) continue;
+      const q = [1, -1, 2][Math.floor(Math.random() * 3)];
+      out.push({ f, q, text: C.fmt({ f, q }) });
+      prev2 = prev; prev = f;
+    }
+    return out;
+  }
+  const PRACTICE = {
+    full: () => randomScramble(25),
+    f1l: () => {
+      const ins = ["U R U' R' U' F' U F", "U' L' U L U F U' F'"];
+      const ys = ['', 'y', 'y2', "y'"];
+      let s = '';
+      for (let i = 0; i < 7; i++) { const y = ys[Math.floor(Math.random() * 4)]; s += ` U${['', '2', "'"][Math.floor(Math.random() * 3)]} ${y} ${ins[i % 2]} ${y ? C.toString(C.invert(C.parse(y))) : ''}`; }
+      return C.parse(s);
+    },
+    ll: () => {
+      const algs = ["F R U R' U' F'", "R' U' R U' R' U2 R", "F U F' U F U2 F'", "x' R2 D2 R' U' R D2 R' U R' x", "R U' R U R U R U' R' U' R2"];
+      let s = '';
+      for (let i = 0; i < 8; i++) s += ` U${['', '2', "'"][Math.floor(Math.random() * 3)]} ${algs[Math.floor(Math.random() * algs.length)]}`;
+      return C.parse(s);
+    },
+  };
+
+  function initHero() {
+    const hero = document.getElementById('hero-cube');
+    if (!hero) return;
+    document.getElementById('hero-scramble').addEventListener('click', () => { hero.stage.stop(); hero.perform(randomScramble(22), reduceMotion ? 0 : 120); });
+    document.getElementById('hero-reset').addEventListener('click', () => hero.resetFree());
+    if (reduceMotion) return;
+    // one orchestrated moment: scramble, pause, unscramble
+    const seq = randomScramble(14);
+    let cancelled = false;
+    hero.stage.canvas.addEventListener('pointerdown', () => { cancelled = true; }, { once: true });
+    setTimeout(async () => {
+      if (cancelled) return;
+      hero.perform(seq, 150);
+      const wait = () => new Promise((r) => { const tick = () => (hero.stage.running ? setTimeout(tick, 80) : r()); tick(); });
+      await wait();
+      if (cancelled) return;
+      await new Promise((r) => setTimeout(r, 700));
+      if (cancelled) return;
+      hero.perform(C.invert(seq), 150);
+    }, 700);
+  }
+
+  function initPlayground() {
+    const pg = document.getElementById('pg-cube');
+    if (!pg) return;
+    const hist = [];
+    const histEl = document.getElementById('pg-history');
+    const msg = document.getElementById('pg-msg');
+    const show = () => {
+      histEl.textContent = hist.length ? hist.map((m) => m.text.replace(/'/g, '′')).join(' ') : tr('none');
+    };
+    pg.addEventListener('cubemove', (ev) => { hist.push(ev.detail); if (hist.length > 400) hist.shift(); show(); });
+    pg.addEventListener('cubereset', () => { hist.length = 0; show(); });
+    document.addEventListener('langchange', show);
+    show();
+    const box = document.getElementById('pg');
+    box.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      msg.textContent = '';
+      if (b.dataset.move) pg.perform(C.parse(b.dataset.move));
+      else if (b.dataset.act === 'reset') pg.resetFree();
+      else if (b.dataset.act === 'undo') {
+        if (!hist.length || pg.stage.running) return;
+        const m = hist.pop(); show();
+        pg.stage.run(C.invert([m])[0]);
+      } else if (b.dataset.act === 'scramble') {
+        const kind = document.getElementById('pg-kind').value;
+        pg.resetFree();
+        pg.perform(PRACTICE[kind](), reduceMotion ? 0 : 70, true);
+      } else if (b.dataset.act === 'run') runInput();
+    });
+    const input = document.getElementById('pg-input');
+    function runInput() {
+      const v = input.value.trim();
+      if (!v) { msg.textContent = tr('empty'); return; }
+      try { pg.perform(C.parse(v)); msg.textContent = ''; } catch (e) {
+        const bad = (e.message.match(/"(.)"/) || [])[1] || '?';
+        msg.textContent = tr('badMove') + bad;
+      }
+    }
+    input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); runInput(); } });
+    pg.tabIndex = 0;
+    pg.addEventListener('keydown', (ev) => {
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      const k = ev.key;
+      const f = { u: 'U', d: 'D', f: 'F', b: 'B', r: 'R', l: 'L', m: 'M', e: 'E', s: 'S', x: 'x', y: 'y', z: 'z' }[k.toLowerCase()];
+      if (!f) return;
+      ev.preventDefault();
+      pg.perform([{ f, q: ev.shiftKey ? -1 : 1, text: C.fmt({ f, q: ev.shiftKey ? -1 : 1 }) }]);
+    });
+  }
+
+  function initRail() {
+    const links = [...document.querySelectorAll('.rail a[href^="#"]')];
+    const map = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          const a = map.get(e.target.id);
+          if (a) {
+            a.setAttribute('aria-current', 'true');
+            const rail = a.closest('.rail');
+            if (rail.scrollWidth > rail.clientWidth + 4) rail.scrollTo({ left: a.offsetLeft - rail.clientWidth / 2 + a.offsetWidth / 2, behavior: reduceMotion ? 'auto' : 'smooth' });
+          }
+        }
+      }
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    map.forEach((a, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+  }
+
+  setLang(pickLang(), false);
+  document.getElementById('lang-toggle').addEventListener('click', () => setLang(LANG === 'zh' ? 'en' : 'zh', true));
+  const progBar = document.getElementById('progressBar');
+  if (progBar) {
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      progBar.style.width = (h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0) + '%';
+    }, { passive: true });
+  }
+  initDigits();
+  initCases();
+  initMaskButtons();
+  initNotation();
+  initHero();
+  initPlayground();
+  initRail();
+  window.__cube = { C, CubeBuild, setLang };
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<figure class="debate-exhibit" id="guanyuDemoCard" aria-labelledby="guanyuTitle">
+  <div class="ex-head">
+    <strong class="ex-title" id="guanyuTitle">关公像与他的影子</strong>
+    <div class="ex-switch" data-controls role="group" aria-label="关公显示方式">
+      <button type="button" id="gyStatuesBtn" aria-pressed="true">双像</button>
+      <button type="button" id="gyDetailBtn" aria-pressed="false">特写</button>
+      <button type="button" id="gyShadowOnlyBtn" aria-pressed="false">只看投影</button>
+    </div>
+  </div>
+  <div class="ex-stage ex-stage-guan" id="guanyuStage">
+    <div class="ex-fallback"><img src="../files/00003_GuanYu_5mb.gif" alt="反向旋转的两尊关公像在墙面投出相同的影子" loading="lazy"></div>
+    <span class="ex-gesture" data-controls>拖动查看角度</span>
+  </div>
+  <div class="ex-tools" data-controls>
+    <button type="button" id="gyOverlayBtn" aria-pressed="false">重叠投影</button>
+    <button type="button" id="gyRaysBtn" aria-pressed="false">光线</button>
+    <button type="button" id="gyWeaponBtn">换为偃月刀</button>
+    <button type="button" id="gyPauseBtn" class="ex-play">暂停</button>
+    <button type="button" id="gyResetCamBtn">视角复位</button>
+  </div>
+  <figcaption class="ex-foot"><span id="guanyuStatusPill" aria-live="polite" data-controls>从上方看，左像顺时针，右像逆时针。</span></figcaption>
+</figure>
+<script type="module" src="../files/00003_guanyu_view.js"></script>

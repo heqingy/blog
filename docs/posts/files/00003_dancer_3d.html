@@ -1,0 +1,25 @@
+<link rel="stylesheet" href="../files/00003_exhibits.css">
+<figure class="debate-exhibit" id="dancerDemoCard" aria-labelledby="dancerTitle">
+  <div class="ex-head">
+    <strong class="ex-title" id="dancerTitle">旋转的舞女</strong>
+    <div class="ex-switch" data-controls role="group" aria-label="舞女显示方式">
+      <button type="button" id="dancerSilhouetteBtn" aria-pressed="true">剪影</button>
+      <button type="button" id="dancerLitBtn" aria-pressed="false">立体光照</button>
+    </div>
+  </div>
+  <div class="ex-stage" id="dancerStage">
+    <div class="ex-fallback"><img src="../files/00003_Spinning_Dancer.gif" alt="单脚旋转的舞女剪影" loading="lazy"></div>
+    <span class="ex-state" id="dancerModelBadge" data-controls>模型 A</span>
+    <span class="ex-gesture" data-controls>拖动查看角度</span>
+  </div>
+  <div class="ex-tools" data-controls>
+    <button type="button" id="dancerMirrorBtn" aria-pressed="false">切换镜像</button>
+    <button type="button" id="dancerPauseBtn" class="ex-play">暂停</button>
+    <button type="button" id="dancerResetCamBtn">恢复平视</button>
+  </div>
+  <figcaption class="ex-foot">
+    <span id="dancerStatusPill" aria-live="polite" data-controls>从头顶看，她在往哪边转？</span>
+    <span class="ex-credit">据 <a href="https://commons.wikimedia.org/wiki/File:Spinning_Dancer.gif">Nobuyuki Kayahara 原图</a>重建 · <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="license">CC BY-SA 3.0</a></span>
+  </figcaption>
+</figure>
+<script type="module" src="../files/00003_dancer_view.js"></script>
