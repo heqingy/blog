@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我决定开始写Blog了 · Heqing's Blog</title>
+  <meta name="description" content="最近的6个月发生的相当多的事情让我开始思考，同时陆续把我的想法发表在朋友圈，得到了很多人的评论。而在这个过程中我发现写作有非常关键的几个好处：" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../../" class="brand"><span class="brand-dot"></span>Heqing's Blog</a>
+      <nav class="nav-links">
+        <a href="../../">← 全部文章</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <header class="article-hero">
+      <div class="article-hero-tags"><span class="tag-chip">Life</span></div>
+      <h1>我决定开始写Blog了</h1>
+      <div class="article-hero-meta">
+        <span>📅 2024-11-01</span>
+        <span>✍️ 约 434 字</span>
+        <span>⏱️ 阅读约 2 分钟</span>
+      </div>
+    </header>
+
+    <article class="article-body">
+      <p>最近的6个月发生的相当多的事情让我开始思考，同时陆续把我的想法发表在朋友圈，得到了很多人的评论。而在这个过程中我发现写作有非常关键的几个好处：</p>
+<ol>
+<li>写作能够让思维过程变得更加清晰，因而我得以仔细端详思维中缺失的方面和错误，从而让思考更严谨和全面。</li>
+<li>文章能够高效地传播我的观点，提升讨论的效率，同时能够帮助我找到核心分歧进行进一步讨论。</li>
+<li>在2的基础上，为了进一步提升观点的说服力，我需要不断提升表达技巧——而其中最关键的就是理清问题的层次，抓住重点。</li>
+</ol>
+<p>前两天刚好看到Paul Graham说的一句话（后来发现他是引用Leslie Lamport的）：</p>
+<blockquote>
+<p>如果你只思考而不写下来，那你只是以为你在思考。</p>
+<p>-- <a href="https://x.com/paulg/status/1528288106734141440?lang=en" target="_blank" rel="noopener noreferrer">Paul Graham on X</a></p>
+</blockquote>
+<p>这与我的前面的感受不谋而合。因此，我决定开始写Blog，哪怕没有人看（我自信地觉得应该不至于完全没有）——在我离开这个世界的那一天，如果能够给这个世界留下什么有价值的东西的话，我希望这些文章成为那些生命力最强、最有价值的东西。</p>
+<p>虽然我的身份是一个软件工程师，但是我的希望是这个Blog的话题将涉及普世智慧的方方面面，包括职场、社会、科学，等等，而不仅限于狭窄的计算机专业领域。</p>
+    </article>
+
+    <nav class="post-nav-wrap" aria-label="文章导航">
+  <div></div>
+  <a class="post-nav-card next" href="../00002_Setup_The_Blog/"><span class="post-nav-label">下一篇 · 2024-11-04 →</span><span class="post-nav-title">配置博客</span></a>
+</nav>
+    <section class="comments-wrap" id="comments">
+  <h2 class="comments-title">💬 评论与讨论</h2>
+  <script src="https://giscus.app/client.js"
+    data-repo="heqingy/heqingy.github.io"
+    data-repo-id="R_kgDONI7SNQ"
+    data-category="General"
+    data-category-id="DIC_kwDONI7SNc4Cj8Ck"
+    data-mapping="pathname"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="top"
+    data-theme="light"
+    data-lang="zh-CN"
+    data-loading="lazy"
+    crossorigin="anonymous"
+    async>
+  </script>
+</section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© Heqing's Blog · <a href="../../">返回首页</a></span>
+    <span><a href="https://github.com/heqingy" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://www.linkedin.com/in/heqing-ya/" target="_blank" rel="noopener noreferrer">LinkedIn</a></span>
+  </footer>
+
+  <script>
+    const bar = document.getElementById('progressBar');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = (h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0) + '%';
+    }, { passive: true });
+  </script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0bd43f96aac44cdbbb70213fb23a3337"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

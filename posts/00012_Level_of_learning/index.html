@@ -1,0 +1,4646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学弱、学霸、学神有什么区别 —— 从海底捞小牛拼图到状态空间迷宫</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script>
+    if (typeof THREE === 'undefined') {
+      document.write('<script src="https://unpkg.com/three@0.147.0/build/three.min.js"><\/script>');
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --bg-alt: #f3ece2;
+      --surface: #ffffff;
+      --surface-soft: #fdfbf8;
+      --border: #e6dccf;
+      --border-strong: #d4c4b0;
+      --ink: #1f1b18;
+      --ink-muted: #5f554c;
+      --ink-light: #8a7e72;
+      --accent: #c46835;
+      --accent-dark: #9e4f23;
+      --accent-soft: #fbeee6;
+      --teal: #216e7c;
+      --teal-soft: #e6f3f5;
+      --gold: #cf921e;
+      --gold-soft: #fcf4e0;
+      --green: #2c7a57;
+      --green-soft: #e6f5ee;
+      --shadow-sm: 0 2px 8px rgba(45, 31, 18, 0.05);
+      --shadow-md: 0 10px 30px rgba(45, 31, 18, 0.08);
+      --shadow-lg: 0 18px 48px rgba(45, 31, 18, 0.12);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      line-height: 1.85;
+      font-size: 16.5px;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(217, 180, 140, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 22%, rgba(33, 110, 124, 0.07), transparent 38%),
+        var(--bg);
+    }
+
+    /* Reading progress bar */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--gold), var(--teal));
+      z-index: 1000;
+      transition: width 0.08s linear;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(250, 246, 240, 0.84);
+      border-bottom: 1px solid rgba(230, 220, 207, 0.7);
+    }
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      font-size: 13px;
+      color: var(--ink-muted);
+      text-decoration: none;
+      padding: 5px 11px;
+      border-radius: 999px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    /* Hero Header */
+    .hero {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 64px 24px 36px;
+      text-align: center;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      border: 1px solid rgba(196, 104, 53, 0.22);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 900;
+      line-height: 1.25;
+      margin: 0 0 18px;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .hero-subtitle {
+      font-size: 17.5px;
+      color: var(--ink-muted);
+      max-width: 600px;
+      margin: 0 auto 28px;
+      line-height: 1.7;
+    }
+    .hero-thesis {
+      display: inline-block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 16px 26px;
+      box-shadow: var(--shadow-sm);
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 6px;
+    }
+    .hero-meta {
+      margin-top: 22px;
+      font-size: 13px;
+      color: var(--ink-light);
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    /* Prose Container */
+    .article-section {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 18px 24px;
+    }
+    .article-section h2 {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 700;
+      margin: 36px 0 16px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    .article-section p {
+      margin: 0 0 18px;
+      color: #2c2622;
+      text-align: justify;
+    }
+    .article-section strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .article-section a {
+      color: var(--teal);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(33, 110, 124, 0.32);
+      transition: color 0.16s, border-color 0.16s;
+    }
+    .article-section a:hover {
+      color: var(--accent-dark);
+      border-bottom-color: var(--accent);
+    }
+    .highlight-quote {
+      margin: 24px 0;
+      padding: 18px 22px;
+      background: linear-gradient(135deg, var(--surface), var(--surface-soft));
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--teal);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-serif);
+      font-size: 17.5px;
+      line-height: 1.75;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+    .highlight-quote.gold {
+      border-left-color: var(--gold);
+      background: linear-gradient(135deg, #fffdf8, var(--gold-soft));
+    }
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg-alt);
+      color: var(--accent-dark);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    /* Interactive Showcase Wide Wrapper */
+    .showcase-wrap {
+      max-width: 1020px;
+      margin: 26px auto 34px;
+      padding: 0 20px;
+    }
+    .showcase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .showcase-header {
+      padding: 16px 22px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .showcase-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .showcase-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    .showcase-badge.teal { background: var(--teal-soft); color: var(--teal); }
+    .showcase-badge.gold { background: var(--gold-soft); color: #9c6a08; }
+    .showcase-title h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .showcase-hint {
+      font-size: 12.5px;
+      color: var(--ink-light);
+    }
+
+    /* Buttons & Controls */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+      color: #fff;
+    }
+    .btn-teal {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .btn-teal:hover:not(:disabled) {
+      background: #185560;
+      border-color: #185560;
+      color: #fff;
+    }
+    .btn-gold {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #fff;
+    }
+    .btn-gold:hover:not(:disabled) {
+      background: #b17b15;
+      border-color: #b17b15;
+      color: #fff;
+    }
+    .btn-pill {
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+    }
+    .btn-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    /* Stage 1: 3D Toy */
+    .stage1-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      min-height: 490px;
+    }
+    .canvas-stage {
+      position: relative;
+      background: radial-gradient(circle at 50% 42%, #fdfaf5 0%, #ede3d5 100%);
+      min-height: 460px;
+      overflow: hidden;
+    }
+    .canvas-stage canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+    }
+    .stage-overlay-top {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .status-chip {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(212, 196, 176, 0.8);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    .status-dot.amber { background: var(--gold); }
+    .status-dot.teal { background: var(--teal); }
+    .stage-overlay-bottom {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .floating-tip {
+      background: rgba(31, 27, 24, 0.78);
+      color: #fff;
+      font-size: 12.5px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      pointer-events: auto;
+    }
+    .stage1-sidebar {
+      padding: 22px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--surface);
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .control-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-light);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .photo-ref-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-soft);
+    }
+    .photo-ref-card img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      object-position: center 45%;
+      display: block;
+    }
+    .photo-ref-caption {
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-box-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-box .k {
+      font-size: 11.5px;
+      color: var(--ink-light);
+    }
+    .stat-box .v {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    /* Stage 2: Abstraction & Perspective Flip */
+    .stage2-body {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      min-height: 490px;
+    }
+    .stage2-panel {
+      padding: 22px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: var(--surface);
+    }
+    .step-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .step-tab {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .step-tab:hover { border-color: var(--accent); }
+    .step-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(196, 104, 53, 0.14);
+    }
+    .step-tab .st-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-dark);
+      font-weight: 600;
+    }
+    .step-tab .st-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+    .slider-wrap {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .perm-display {
+      background: #1d2226;
+      color: #f4efe8;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+    .perm-label {
+      font-size: 11px;
+      color: #9ba8b4;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .perm-cells {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .perm-cell {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.1);
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .perm-cell.blank {
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px dashed #38bdf8;
+      color: #7dd3fc;
+    }
+    .perm-cell.parked {
+      background: rgba(217, 146, 30, 0.2);
+      color: #f6c453;
+      border: 1px solid rgba(246, 196, 83, 0.4);
+      margin-left: 6px;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(2, 40px);
+      gap: 6px;
+      justify-content: center;
+    }
+    .dpad button {
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.14s;
+      color: var(--ink);
+    }
+    .dpad button:hover:not(:disabled) {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .dpad button:disabled { opacity: 0.3; cursor: not-allowed; }
+    .trail-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+    .trail-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      max-height: 76px;
+      overflow-y: auto;
+    }
+    .trail-node {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 600;
+    }
+    .trail-node.current {
+      background: var(--teal);
+      color: #fff;
+    }
+    .trail-arrow {
+      color: var(--ink-light);
+      font-size: 12px;
+    }
+
+    /* Stage 3: Maze Graph */
+    .stage3-toolbar {
+      padding: 12px 20px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tab-group {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .tab-btn.active {
+      background: var(--teal);
+      color: #fff;
+    }
+    .stage3-body {
+      display: grid;
+      grid-template-columns: 1.55fr 0.75fr;
+      min-height: 540px;
+    }
+    .maze-canvas-wrap {
+      position: relative;
+      background: radial-gradient(circle at 50% 50%, #172129 0%, #0f161c 100%);
+      min-height: 520px;
+      overflow: hidden;
+    }
+    .maze-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .maze-legend {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(15, 22, 28, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: #cfd8e3;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .maze-callout {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 8px;
+    }
+    .maze-badge-dark {
+      background: rgba(15, 22, 28, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e6eef5;
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      backdrop-filter: blur(8px);
+      max-width: 100%;
+    }
+    .cycle-banner {
+      background: rgba(207, 146, 30, 0.92);
+      color: #1f1606;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      display: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+    .cycle-banner.show { display: inline-block; }
+
+    .maze-sidebar {
+      padding: 18px 20px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--surface);
+    }
+    /* Interactive Mini 3x3 Board (Stage 3 & 4) */
+    .mini-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #e9dfd2;
+      padding: 8px;
+      border-radius: 12px;
+      border: 2px solid #d4c1aa;
+      max-width: 210px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .mini-tile {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #d8cbb8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+      user-select: none;
+      position: relative;
+    }
+    .mini-tile.movable:hover {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+      transform: scale(1.04);
+    }
+    .mini-tile.blank {
+      background: rgba(33, 110, 124, 0.12);
+      border: 2px dashed rgba(33, 110, 124, 0.55);
+      color: var(--teal);
+      font-size: 13px;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.06);
+      cursor: default;
+    }
+    .mini-tile.locked {
+      background: linear-gradient(135deg, #fff8e6, #f8e4b0);
+      border: 2px solid var(--gold);
+      color: #825604;
+      cursor: default;
+    }
+    .mini-tile.locked::after {
+      content: "🔒";
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-size: 10px;
+    }
+    .mini-tile.solved-hl {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* Stage 4: Subgroup Reduction */
+    .stage4-body {
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 0;
+    }
+    .stage4-left {
+      padding: 24px;
+      background: radial-gradient(circle at 50% 35%, #fffdf9, #f3ebe0);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .pocket-board-wrap {
+      background: #dbb892;
+      padding: 14px;
+      border-radius: 18px;
+      border: 3px solid #c59b70;
+      box-shadow: var(--shadow-md);
+      width: 248px;
+    }
+    .pocket-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #bc9266;
+      padding: 7px;
+      border-radius: 10px;
+    }
+    .pocket-bottom-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 8px;
+      margin-top: 7px;
+      align-items: center;
+    }
+    .pocket-slider-deco {
+      height: 22px;
+      background: #c59b70;
+      border-radius: 999px;
+      position: relative;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.16);
+      margin: 0 8px;
+    }
+    .pocket-slider-deco::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #e6c6a2;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+    .pocket-slot {
+      background: #b08558;
+      padding: 5px;
+      border-radius: 9px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+    .pocket-slot .mini-tile {
+      width: 100%;
+    }
+    .stage4-right {
+      padding: 24px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .ladder-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      transition: all 0.22s;
+    }
+    .ladder-item.active {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      box-shadow: 0 4px 12px rgba(207, 146, 30, 0.15);
+    }
+    .ladder-item.done {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+    .ladder-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .ladder-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .ladder-count {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+    .ladder-bar-track {
+      height: 7px;
+      background: rgba(0, 0, 0, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .ladder-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transition: width 0.5s ease;
+    }
+    .ladder-desc {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Rubik Layer-by-Layer Stage 4B */
+    .rubik-stage-box {
+      position: relative;
+      width: 100%;
+      max-width: 310px;
+      aspect-ratio: 1 / 0.94;
+      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f1eadf 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), var(--shadow-sm);
+    }
+    .rubik-stage-box canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    .rubik-stage-box canvas:active { cursor: grabbing; }
+    .rubik-badge-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .rubik-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(31, 27, 24, 0.82);
+      color: #fdfbf7;
+      backdrop-filter: blur(4px);
+    }
+    .rubik-move-bar {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 8px;
+      text-align: center;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+      background: rgba(255, 253, 249, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rubik-tutorial-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--teal);
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.16s;
+    }
+    .rubik-tutorial-link:hover {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    /* Four Tiers Cards */
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 24px 0 32px;
+    }
+    .tier-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .tier-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+    .tier-card.xian {
+      background: linear-gradient(145deg, #fffdf7, #fbeed6);
+      border-color: var(--gold);
+    }
+    .tier-icon { font-size: 24px; margin-bottom: 8px; }
+    .tier-name {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .tier-tag {
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--accent-dark);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .tier-desc {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    /* Footer */
+    footer {
+      max-width: 740px;
+      margin: 48px auto 64px;
+      padding: 24px 24px 0;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--ink-light);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .stage1-grid, .stage2-body, .stage3-body, .stage4-body {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+      }
+      .stage1-sidebar, .stage2-panel, .maze-sidebar, .stage4-right {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+      .tiers-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .canvas-stage, .maze-canvas-wrap { min-height: 0; }
+      .canvas-stage { height: clamp(240px, min(88vw, 43svh), 370px); }
+      .maze-canvas-wrap { height: clamp(280px, min(100vw, 52svh), 440px); }
+      .stage1-sidebar, .stage2-panel, .stage4-left, .stage3-toolbar {
+        padding: 12px;
+        gap: 10px;
+      }
+      .stage1-sidebar .control-group:first-child { order: 1; }
+      .stage1-sidebar .control-group:last-child { order: -1; }
+      .stage1-sidebar .control-group:last-child .control-label { display: none; }
+      .stage1-sidebar .btn-row, #s3ToolbarExpand .btn-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+      }
+      .stage2-panel .slider-wrap, .stage2-panel .perm-display { order: 1; }
+      .showcase-card .btn { justify-content: center; }
+      .stage2-panel .trail-box { order: 2; }
+      .stage2-panel .step-tab { padding: 6px 9px; }
+      .stage4-left .btn-row { width: 100%; }
+      .stage4-left .btn { flex: 1 1 auto; }
+      .rubik-stage-box { max-width: min(290px, 42svh); }
+      .stage-overlay-top { top: 6px; left: 6px; right: 6px; flex-wrap: nowrap; }
+      .stage-overlay-bottom { bottom: 6px; left: 6px; right: 6px; }
+      .status-chip, .floating-tip { font-size: 11px; padding: 4px 8px; line-height: 1.35; }
+      .maze-callout { top: 6px; left: 6px; right: 6px; }
+      .maze-callout:has(.cycle-banner.show) .maze-badge-dark { display: none; }
+      .maze-badge-dark, .cycle-banner, .maze-legend {
+        font-size: 11px;
+        padding: 4px 7px;
+        line-height: 1.4;
+      }
+      .maze-legend { left: 6px; right: 6px; bottom: 6px; justify-content: center; gap: 4px 8px; }
+    }
+    @media (max-width: 520px) {
+      .showcase-wrap { padding: 0 8px; }
+      .showcase-header { padding: 10px 12px; gap: 6px; }
+      .showcase-badge, .stage1-grid .status-chip { display: none; }
+      .stage-overlay-top { justify-content: flex-end; }
+      .showcase-card .btn { font-size: 12px; padding: 8px 5px; min-height: 38px; white-space: normal; }
+      .stage3-toolbar .btn-row { gap: 6px; }
+      .stage3-toolbar .btn { flex: 1 1 auto; }
+      .tab-btn { font-size: 12px; padding: 7px; }
+      .stage2-panel .perm-cells { gap: 3px; }
+      .stage2-panel .perm-cell { min-width: 0; flex: 1; }
+      .stage2-panel .control-label { font-size: 11px; letter-spacing: 0; }
+      .stage2-panel .dpad { grid-template-columns: repeat(3, 38px); gap: 4px; }
+      .stage2-panel .step-tab .st-num { display: none; }
+      .stage2-panel .step-tab .st-name { margin: 0; font-size: 12px; }
+      .stage2-panel .step-tab { min-height: 38px; padding: 5px 7px; text-align: center; }
+      .stage2-panel .slider-wrap { padding: 7px 10px; }
+      .stage2-panel, .stage1-sidebar { padding: 10px; gap: 8px; }
+      .tiers-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  
+    .post-nav-wrap {
+      max-width: 740px;
+      margin: 28px auto 0;
+      padding: 24px 24px 0;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .post-nav-card {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 15px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.18s;
+    }
+    .post-nav-card:hover {
+      border-color: var(--accent);
+      background: var(--surface-soft);
+      transform: translateY(-2px);
+    }
+    .post-nav-card.next { text-align: right; }
+    .post-nav-label { font-size: 12px; color: var(--ink-light); font-family: var(--font-mono); }
+    .post-nav-title { font-family: var(--font-serif); font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.45; }
+    .comments-wrap { max-width: 740px; margin: 32px auto 0; padding: 24px 24px 0; border-top: 1px solid var(--border); }
+    .comments-title { font-family: var(--font-serif); font-size: 19px; font-weight: 700; margin: 0 0 18px; color: var(--ink); }
+    @media (max-width: 640px) { .post-nav-wrap { grid-template-columns: 1fr; } .post-nav-card.next { text-align: left; } }
+    
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../../" class="brand"><span class="brand-dot"></span>← Heqing's Blog</a>
+      <nav class="nav-links">
+        <a href="#sec-toy">① 3D 玩具</a>
+        <a href="#sec-abstract">② 抽象与翻转</a>
+        <a href="#sec-maze">③ 展开迷宫</a>
+        <a href="#sec-intuition">④ 逆向与归约</a>
+        <a href="#sec-xian">⑤ 那 1000 块钱呢？</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-kicker">Interactive Essay · Sliding Puzzle &amp; Thinking Models</div>
+      <h1>学弱、学霸、学神有什么区别</h1>
+      <div class="hero-thesis">学弱和学霸差在方法，学霸和学神差在直觉。</div>
+      <div class="hero-meta">
+        <span>🐮 3D 实物建模可交互</span>
+        <span>🧭 状态空间实时展开</span>
+        <span>🧩 子群归约分层演示</span>
+      </div>
+    </section>
+
+    <!-- Chapter 1 -->
+    <article class="article-section" id="sec-toy">
+      <h2><span class="chapter-num">01</span>我妈的 1000 元悬赏</h2>
+      <p>
+        我妈至少算是个学霸，当年好像是县里的文科状元。现在临近退休，多少有点焦虑，时不时念叨要多用脑以防老年痴呆。先前带女儿去海底捞吃饭，服务员送了一个智力游戏拼图。我妈拿到手上把玩了一晚上，兴奋地宣布她已经破解了这个玩具的玩法，要是有任何人在 15 分钟内能够复原，她给 <strong>1000 元</strong>。
+      </p>
+      <p>
+        这个拼图大概长下面这样：一共 <strong>9 块图案</strong>，外加右下角一个<strong>空格</strong>。每次把相邻的滑块推到空格里，任务就是打乱后恢复原状。
+      </p>
+    </article>
+
+    <!-- STAGE 1: 3D Haidilao Cow Toy -->
+    <section class="showcase-wrap">
+      <div class="showcase-card">
+        <div class="showcase-header">
+          <div class="showcase-title">
+            <span class="showcase-badge">3D MODEL</span>
+            <h3>海底捞小牛智力游戏拼图 · 实时 3D 交互模型</h3>
+          </div>
+          <span class="showcase-hint">拖动空白处旋转观察 3D 浮雕 · 点击相邻滑块滑动</span>
+        </div>
+        <div class="stage1-grid">
+          <div class="canvas-stage" id="stage1Canvas">
+            <div class="stage-overlay-top">
+              <div class="status-chip" id="s1Status">
+                <span class="status-dot" id="s1Dot"></span>
+                <span id="s1StatusText">完整复原状态 · 点右下角小牛铃铛滑入凹槽</span>
+              </div>
+              <button class="btn" id="s1SoundBtn" style="pointer-events:auto; padding:5px 10px; font-size:12px;">🔊 音效开</button>
+            </div>
+            <div class="stage-overlay-bottom">
+              <div class="floating-tip" id="s1Tip">💡 第一步：点击右下角「金铃铛」滑块，让它滑进下方凹槽</div>
+            </div>
+          </div>
+
+          <div class="stage1-sidebar">
+            <div class="control-group">
+              <div class="control-label">实拍原型对照</div>
+              <div class="photo-ref-card">
+                <img src="../files/00012_haidilao_puzzle.jpg" alt="海底捞小牛智力游戏拼图实拍" onerror="this.parentElement.style.display='none'" />
+                <div class="photo-ref-caption">
+                  <span>海底捞同款实物</span>
+                  <span>9 块图案 + 右下凹槽</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-box-row">
+              <div class="stat-box">
+                <div class="k">已滑动步数</div>
+                <div class="v" id="s1Moves">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="k">凹槽状态</div>
+                <div class="v" id="s1PocketState" style="font-size:14px; padding-top:4px;">空闲</div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">动手试试</div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="s1ScrambleBtn">🎲 随机打乱</button>
+                <button class="btn" id="s1DemoBtn">▶ 自动演示滑动</button>
+                <button class="btn" id="s1ResetBtn">↺ 复原小牛</button>
+                <button class="btn" id="s1CamResetBtn">🎥 重置视角</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 2 -->
+    <article class="article-section" id="sec-abstract">
+      <h2><span class="chapter-num">02</span>抽象编号与「空格视角」翻转</h2>
+      <p>
+        作为计算机系毕业的，这个问题看一眼就能抽象出来：<strong>图案本身是什么无所谓</strong>，只要给这 9 个方格按顺序标上编号，问题就变成了如何在打乱后重新排回有序。
+      </p>
+      <p>
+        先把右下角的 9 号块移进凹槽，剩下的就是 8 个滑块和 1 个空格。学过排列组合的话，第一反应大概是 9 的阶乘，一共 <span class="inline-code">9! = 362,880</span> 种状态（实际上不是所有排列都能靠滑动达到，可行的状态只有一半，即 <span class="inline-code">181,440</span> 种）。
+      </p>
+      <p>
+        每次能动的，只有和空格相邻的几个滑块。但是换个角度想，<strong>既然每次都是一个滑块和空格交换位置，那我为什么不干脆认为是空格在移动呢？</strong>
+      </p>
+      <div class="highlight-quote">
+        这样一来，原本要考虑 8 个滑块怎么移动的问题，就变成了只需要考虑 1 个空格怎么移动。
+      </div>
+    </article>
+
+    <!-- STAGE 2: 3D Abstraction & Perspective Flip -->
+    <section class="showcase-wrap">
+      <div class="showcase-card">
+        <div class="showcase-header">
+          <div class="showcase-title">
+            <span class="showcase-badge teal">ABSTRACTION</span>
+            <h3>3D 动画演示：剥离图案 → 数字抽象 → 视角翻转</h3>
+          </div>
+          <span class="showcase-hint">任意抽象阶段均可直接点击滑块或用方向键移动</span>
+        </div>
+        <div class="stage2-body">
+          <div class="canvas-stage" id="stage2Canvas">
+            <div class="stage-overlay-top">
+              <div class="status-chip">
+                <span class="status-dot teal"></span>
+                <span id="s2ModeBadge">步骤 ① · 具象玩具（9号块已移入凹槽）</span>
+              </div>
+            </div>
+            <div class="stage-overlay-bottom">
+              <div class="floating-tip" id="s2Caption">9号块滑入右下凹槽后，3×3 棋盘内正式空出 1 个可移动空格！</div>
+            </div>
+          </div>
+
+          <div class="stage2-panel">
+            <div class="step-tabs" id="s2StepTabs">
+              <button class="step-tab active" data-step="0">
+                <div class="st-num">STEP 01</div>
+                <div class="st-name">具象小牛玩具</div>
+              </button>
+              <button class="step-tab" data-step="1">
+                <div class="st-num">STEP 02</div>
+                <div class="st-name">剥离图案 → 编号</div>
+              </button>
+              <button class="step-tab" data-step="2">
+                <div class="st-num">STEP 03</div>
+                <div class="st-name">翻转：移动空格</div>
+              </button>
+              <button class="step-tab" data-step="3">
+                <div class="st-num">STEP 04</div>
+                <div class="st-name">可逆状态轨迹</div>
+              </button>
+            </div>
+
+            <div class="slider-wrap">
+              <div class="slider-header">
+                <span>抽象程度（小牛浮雕 ⇄ 数学编号）</span>
+                <strong id="s2MorphVal" style="font-family:var(--font-mono);">0%</strong>
+              </div>
+              <input type="range" id="s2MorphSlider" min="0" max="100" value="0" />
+            </div>
+
+            <div class="perm-display">
+              <div class="perm-label">
+                <span>当前 3×3 状态向量</span>
+                <span>可达空间 = 9!/2 = 181,440</span>
+              </div>
+              <div class="perm-cells" id="s2PermCells"></div>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+              <div>
+                <div class="control-label" style="margin-bottom:6px;">操控空格方向 (↑↓←→)</div>
+                <div class="dpad">
+                  <div></div>
+                  <button id="dpadUp" title="空格上移">↑</button>
+                  <div></div>
+                  <button id="dpadLeft" title="空格左移">←</button>
+                  <button id="dpadDown" title="空格下移">↓</button>
+                  <button id="dpadRight" title="空格右移">→</button>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:7px; flex:1; min-width:130px;">
+                <button class="btn btn-teal" id="s2UndoBtn" disabled>↩ 反向移回上一步</button>
+                <button class="btn" id="s2ScrambleBtn">🔀 演示走几步</button>
+                <button class="btn" id="s2ResetBtn">↺ 回到初始状态</button>
+              </div>
+            </div>
+
+            <div class="trail-box">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="control-label">双向可逆路径（S₀ ⇄ S₁ ⇄ …）</span>
+                <span style="font-size:11.5px; color:var(--teal);" id="s2TrailCount">1 个状态</span>
+              </div>
+              <div class="trail-chips" id="s2TrailChips"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 3 -->
+    <article class="article-section" id="sec-maze">
+      <h2><span class="chapter-num">03</span>展开状态图：给拼图画一张《仙剑98》迷宫地图</h2>
+      <p>
+        空格绕一圈回到原位，拼图却未必恢复原状。如果把每一种排列看作一个房间，把每一次移动看作连接两个房间的通道，整个问题就变成了<strong>走迷宫</strong>。
+      </p>
+      <p>
+        其实这跟玩游戏一样。当年玩<strong>《仙剑奇侠传 98 柔情版》</strong>的时候是没有小地图的，给寻路增加了不少难度，不少攻略就是手绘地图。
+      </p>
+      <p>
+        走到这一步，问题已经可以交给计算机解决了：这就是个标准的走迷宫搜索问题，<strong>用程序跑出一条最短路径还不到 1 秒</strong>。
+      </p>
+    </article>
+
+    <!-- STAGE 3: State-Space Maze Expansion & Solver -->
+    <section class="showcase-wrap">
+      <div class="showcase-card">
+        <div class="showcase-header">
+          <div class="showcase-title">
+            <span class="showcase-badge teal">STATE-SPACE MAZE</span>
+            <h3>从单状态展开为「状态空间迷宫」&amp; 毫秒级最短路径搜索</h3>
+          </div>
+          <div class="tab-group">
+            <button class="tab-btn active" id="tabExpand">🌌 展开形成迷宫</button>
+            <button class="tab-btn" id="tabSolve">⚡ 计算机迷宫寻路</button>
+          </div>
+        </div>
+
+        <div class="stage3-toolbar" id="s3ToolbarExpand">
+          <div class="btn-row">
+            <button class="btn btn-teal" id="mExpandOne">＋ 展开下一层 (<span id="mDepthNext">1</span> 步)</button>
+            <button class="btn btn-primary" id="mAutoExpand">▶ 自动展开至复原终点</button>
+            <button class="btn" id="mFogToggle">🌫️ 仙剑98 迷雾模式：关</button>
+            <button class="btn" id="mResetExpand">↺ 重置回打乱起点</button>
+          </div>
+          <div style="font-size:12.5px; color:var(--ink-muted); font-family:var(--font-mono);" id="mStatsLine">
+            深度: 0 层 · 已展开状态: 1 · 通道: 0
+          </div>
+        </div>
+
+        <div class="stage3-toolbar" id="s3ToolbarSolve" style="display:none;">
+          <div class="btn-row">
+            <button class="btn btn-primary" id="mSolveRun">⚡ BFS/A* 搜索最短路径</button>
+            <button class="btn btn-teal" id="mSolvePlay" disabled>▶ 沿最短路径自动复原</button>
+            <button class="btn" id="mSolveScrambleEasy">打乱 6 步</button>
+            <button class="btn" id="mSolveScrambleMed">打乱 10 步</button>
+            <button class="btn" id="mSolveScrambleHard">打乱 14 步</button>
+          </div>
+          <div style="font-size:12.5px; color:var(--teal); font-family:var(--font-mono); font-weight:600;" id="mSolveStats">
+            就绪 · 点击搜索体验 &lt;1ms 破局
+          </div>
+        </div>
+
+        <div class="stage3-body">
+          <div class="maze-canvas-wrap" id="mazeCanvasWrap">
+            <canvas id="mazeCanvas"></canvas>
+            <div class="maze-callout">
+              <div class="maze-badge-dark" id="mazeInfoBadge">点击或悬停任意节点，查看它对应的 3×3 棋盘状态</div>
+              <div class="cycle-banner" id="cycleBanner" style="background:rgba(16,185,129,0.94); color:#052e1c;">🏁 已抵达复原终点 [1..8, □]！点亮 5 步最短路径</div>
+            </div>
+            <div class="maze-legend">
+              <span class="legend-item"><span class="legend-dot" style="background:#f97316;"></span>打乱起点</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#10b981;"></span>复原终点</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>选中 / 路径</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#64748b;"></span>已展开状态</span>
+            </div>
+          </div>
+
+          <div class="maze-sidebar">
+            <div>
+              <div class="control-label" style="margin-bottom:8px; text-align:center;">当前节点对应的棋盘（可点击滑动探索）</div>
+              <div class="mini-board" id="mazeMiniBoard"></div>
+            </div>
+
+            <div class="stat-box">
+              <div class="k">节点编号 &amp; 距起点步数</div>
+              <div class="v" id="mazeNodeId" style="font-size:15px;">打乱起点 S₀ · 0 步</div>
+              <div style="font-size:12px; color:var(--ink-muted); margin-top:4px;" id="mazePathMoves">起点 [2,□,3,1,4,6,7,5,8] → 终点 [1..8,□]</div>
+            </div>
+
+            <div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px; font-size:13px; color:var(--ink-muted); line-height:1.65;" id="mazeNarration">
+              中央是<strong>打乱后的起点棋盘 S₀</strong>。每向外展开一层，就相当于把空格向所有合法方向滑一步，同时视野不断拉远，让你看清整张迷宫的全貌。<br /><br />
+              一路展开到第 <strong>5 层</strong>，就能在迷宫里找到绿色的<strong>复原终点 [1..8, □]</strong>！
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 4 -->
+    <article class="article-section" id="sec-intuition">
+      <h2><span class="chapter-num">04</span>逆向思维、直觉与「子群归约」</h2>
+      <p>
+        不过我妈是文科生，肯定不会去做什么状态图建模——如果她真的找到了轻松复原的办法，那这个拼图里必然还有更简单的性质可以利用。
+      </p>
+      <div class="highlight-quote gold">
+        <div style="font-family:var(--font-sans); font-size:12px; font-weight:700; letter-spacing:0.06em; color:#9c6a08; margin-bottom:6px;">📌 划重点</div>
+        <strong>这么简单的模型，应该存在一种符合直觉的解法。</strong>
+      </div>
+      <p>
+        于是我开始逆向思考。既然最后空格要回到右下角，而每次移动只能影响相邻的方块，那<strong>离右下角越远的方块，就应该越早归位</strong>。试了一下，果不其然，轻松解决。
+      </p>
+      <p>
+        魔方的解法也是如此。先复原底层，再复原中层，最后用一组不破坏前两层复原结果的公式解决顶层（我也把一套完整的<a href="../../rubik-beginner/"><strong>《三阶魔方七步层先法》3D 交互教程</strong></a>单独放到了博客里）。这让我想起了当年最怕挂科的那门课《抽象代数与数理逻辑》里学过的一个概念——<strong>子群归约</strong>。当年本就没完全学会的东西，现在只剩个影子了。
+      </p>
+    </article>
+
+    <!-- STAGE 4: Subgroup Reduction Visualizer -->
+    <section class="showcase-wrap">
+      <div class="showcase-card">
+        <div class="showcase-header">
+          <div class="showcase-title">
+            <span class="showcase-badge gold">SUBGROUP REDUCTION</span>
+            <h3>逆向直觉演示：把 181,440 种状态逐层缩小到 1</h3>
+          </div>
+          <span class="showcase-hint">观察「先锁远处 → 再收局部」如何把问题一步步拆小</span>
+        </div>
+        <div class="stage4-body">
+          <div class="stage4-left">
+            <div class="pocket-board-wrap">
+              <div class="pocket-grid" id="s4Grid"></div>
+              <div class="pocket-bottom-row">
+                <div class="pocket-slider-deco" title="底部卡扣滑钮"></div>
+                <div class="pocket-slot" id="s4Pocket"></div>
+              </div>
+            </div>
+
+            <div class="btn-row" style="justify-content:center;">
+              <button class="btn btn-gold" id="s4RunAll">✨ 一键演示完整分层归约</button>
+              <button class="btn" id="s4Scramble">🎲 重新打乱</button>
+            </div>
+            <div class="btn-row" style="justify-content:center;">
+              <button class="btn" id="s4Step1" style="font-size:12.5px;">① 归位首行 [1,2,3]</button>
+              <button class="btn" id="s4Step2" style="font-size:12.5px;">② 归位左列 [4,7]</button>
+              <button class="btn" id="s4Step3" style="font-size:12.5px;">③ 旋平右下 + 推回9</button>
+            </div>
+            <div style="font-size:13px; color:var(--ink-muted); text-align:center; min-height:22px;" id="s4Narration">
+              点击「一键演示」看人类如何像拧魔方一样逐层锁死它
+            </div>
+          </div>
+
+          <div class="stage4-right">
+            <div class="control-label" style="text-transform:none;">子群归约链（G₀ ⊃ G₁ ⊃ G₂ ⊃ {e}）与状态空间坍缩</div>
+
+            <div class="ladder-item active" id="lad0">
+              <div class="ladder-top">
+                <span class="ladder-title">G₀ · 全空间自由滑动（8 个滑块）</span>
+                <span class="ladder-count">181,440 种状态</span>
+              </div>
+              <div class="ladder-bar-track"><div class="ladder-bar-fill" style="width:100%;"></div></div>
+              <div class="ladder-desc">没有任何块固定，盲滑极易在 18 万个房间里迷路。</div>
+            </div>
+
+            <div class="ladder-item" id="lad1">
+              <div class="ladder-top">
+                <span class="ladder-title">G₁ · 锁死第一行 [1, 2, 3]（剩余 2×3）</span>
+                <span class="ladder-count">360 种状态 (÷504)</span>
+              </div>
+              <div class="ladder-bar-track"><div class="ladder-bar-fill" style="width:48%;"></div></div>
+              <div class="ladder-desc">把离右下角最远的顶行归位后不再碰它，问题瞬间缩小 504 倍！</div>
+            </div>
+
+            <div class="ladder-item" id="lad2">
+              <div class="ladder-top">
+                <span class="ladder-title">G₂ · 再锁死左列 [4, 7]（仅剩右下 2×2）</span>
+                <span class="ladder-count">12 种状态 (÷30)</span>
+              </div>
+              <div class="ladder-bar-track"><div class="ladder-bar-fill" style="width:20%;"></div></div>
+              <div class="ladder-desc">剩下的 2×2 区域只有 12 种状态。顺时针、逆时针选较短的那条路，最多 6 步就能把这一区域复原。</div>
+            </div>
+
+            <div class="ladder-item" id="lad3">
+              <div class="ladder-top">
+                <span class="ladder-title">{e} · 空白回到右下角，把凹槽里的 9 号块推回</span>
+                <span class="ladder-count">1 种状态 · 复原！</span>
+              </div>
+              <div class="ladder-bar-track"><div class="ladder-bar-fill" style="width:6%; background:var(--green);"></div></div>
+              <div class="ladder-desc">类比三阶魔方：4.3×10¹⁹ → 底面十字 → 前两层 → 顶层微扰公式 → 复原。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 4B: Rubik's Cube Layer-by-Layer (层先法) 3D Animation -->
+    <section class="showcase-wrap">
+      <div class="showcase-card">
+        <div class="showcase-header">
+          <div class="showcase-title">
+            <span class="showcase-badge teal">LAYER BY LAYER · 3D RUBIK</span>
+            <h3>类比三阶魔方：层先法如何一层一层「锁死」4.3×10¹⁹ 种状态</h3>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button class="btn" id="rkMaskBtn" style="padding:5px 11px; font-size:12px;">🎨 聚焦当前层：关</button>
+            <a class="rubik-tutorial-link" href="../../rubik-beginner/" style="margin-top:0; padding:5px 12px; font-size:12px;">📖 完整魔方入门教程 →</a>
+          </div>
+        </div>
+        <div class="stage4-body">
+          <div class="stage4-left">
+            <div class="rubik-stage-box">
+              <canvas id="rubikLayerCanvas"></canvas>
+              <div class="rubik-badge-top">
+                <span class="rubik-pill" id="rkPhaseBadge">打乱状态 · 4.3×10¹⁹ 种可能</span>
+              </div>
+              <div class="rubik-move-bar" id="rkMoveText">拖动魔方可 360° 查看各层</div>
+            </div>
+
+            <div class="btn-row" style="justify-content:center;">
+              <button class="btn btn-teal" id="rkRunAll">▶ 一键演示层先法</button>
+              <button class="btn" id="rkReset">↺ 回到打乱</button>
+            </div>
+            <div class="btn-row" style="justify-content:center;">
+              <button class="btn" id="rkStep1" style="font-size:12.5px;">① 锁底层</button>
+              <button class="btn" id="rkStep2" style="font-size:12.5px;">② 锁中层</button>
+              <button class="btn" id="rkStep3" style="font-size:12.5px;">③ 顶层微扰</button>
+            </div>
+            <div style="font-size:13px; color:var(--ink-muted); text-align:center; min-height:40px; line-height:1.6;" id="rkNarration">
+              点击「一键演示层先法」或下方阶段按钮，看魔方如何像滑块拼图一样逐层锁死。
+            </div>
+          </div>
+
+          <div class="stage4-right">
+            <div class="control-label" style="text-transform:none;">三阶魔方层先法子群归约（点击任意一层可直接演示）</div>
+
+            <div class="ladder-item active" id="rkLad0">
+              <div class="ladder-top">
+                <span class="ladder-title">初始态 · 六面完全打乱</span>
+                <span class="ladder-count">4.3 × 10¹⁹</span>
+              </div>
+              <div class="ladder-bar-track"><div class="ladder-bar-fill" style="width:100%;"></div></div>
+              <div class="ladder-desc">约 430 亿亿种状态，靠运气瞎拧几乎不可能复原。</div>
+            </div>
+
+            <div class="ladder-item" id="rkLad1">
+              <div class="ladder-top">
+                <span class="ladder-title">① 锁死底层 · 白色十字 + 四个底角</span>
+                <span class="ladder-count">≈ 1.7 × 10⁹</span>
+              </div>
+              <div class="ladder-bar-track"><div class="ladder-bar-fill" style="width:54%;"></div></div>
+              <div class="ladder-desc">先把底面拼完压在最底下不动（好比滑块拼图先锁死最远的首行），状态空间骤降 10 个数量级。</div>
+            </div>
+
+            <div class="ladder-item" id="rkLad2">
+              <div class="ladder-top">
+                <span class="ladder-title">② 锁死中层 · 前两层完整归位（F2L）</span>
+                <span class="ladder-count">62,208</span>
+              </div>
+              <div class="ladder-bar-track"><div class="ladder-bar-fill" style="width:24%;"></div></div>
+              <div class="ladder-desc">用「远切回回 + 接孩子放学」把第二层棱块送入槽位，完成后底层依然复原，只剩顶层 8 个块。</div>
+            </div>
+
+            <div class="ladder-item" id="rkLad3">
+              <div class="ladder-top">
+                <span class="ladder-title">③ 顶层微扰 · 黄十字 → 小鱼 → 复原</span>
+                <span class="ladder-count">1 · 复原！</span>
+              </div>
+              <div class="ladder-bar-track"><div class="ladder-bar-fill" style="width:6%; background:var(--green);"></div></div>
+              <div class="ladder-desc">只调用对前两层净扰动为零的顶层公式（小鱼 1 / 小鱼 2），在极小局部内精准收官。</div>
+            </div>
+
+            <div style="margin-top:4px; text-align:right;">
+              <a class="rubik-tutorial-link" href="../../rubik-beginner/">想亲手学完整七步口诀？打开《三阶魔方入门教程》 →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 5 -->
+    <article class="article-section" id="sec-xian">
+      <h2><span class="chapter-num">05</span>那 1000 块钱呢？</h2>
+      <div class="highlight-quote gold">
+        <p style="margin:0 0 0.75em;">就在我得意洋洋的时候，媳妇接过玩具，摆弄了几分钟，复原了。就这么云淡风轻地挣到了 1000 块钱。</p>
+        <p style="margin:0;"><strong>学神之外还有学仙啊。</strong></p>
+      </div>
+
+      <p>
+        <strong>方法是可以学的</strong>，可惜学弱往往不得其法。学霸善于学习和总结方法，而学神往往有着超乎常人的直觉。
+      </p>
+      <p>
+        我中学就有这么个同学。搞了三年数学竞赛，高三因为评卷争议没拿到奖。临时找我学了几天 C++，转头就去参加信息学编程竞赛，没怎么学过算法，却硬靠数学功底推公式拿了 20 分高考加分，上了北大。
+      </p>
+
+      <div class="tiers-grid">
+        <div class="tier-card">
+          <div class="tier-icon">🌀</div>
+          <div class="tier-name">学弱</div>
+          <span class="tier-tag">不得要领</span>
+          <p class="tier-desc">好不容易拼好了一半，又把另一半弄乱了。</p>
+        </div>
+        <div class="tier-card">
+          <div class="tier-icon">📐</div>
+          <div class="tier-name">学霸</div>
+          <span class="tier-tag">掌握方法</span>
+          <p class="tier-desc">编号、建模、搜索，写个程序不到一秒就解决了。</p>
+        </div>
+        <div class="tier-card">
+          <div class="tier-icon">⚡</div>
+          <div class="tier-name">学神</div>
+          <span class="tier-tag">洞察规律</span>
+          <p class="tier-desc">离右下角越远的方块，越应该先归位。</p>
+        </div>
+        <div class="tier-card xian">
+          <div class="tier-icon">💸</div>
+          <div class="tier-name">学仙</div>
+          <span class="tier-tag">云淡风轻</span>
+          <p class="tier-desc">拿来玩了几分钟，挣了 1000 块钱。</p>
+        </div>
+      </div>
+
+      <p>
+        <strong>P.S.</strong> 写到这里，忽然想起一部中学时看得津津有味的老电影<a href="https://movie.douban.com/subject/1305903/" target="_blank" rel="noopener noreferrer"><strong>《异次元杀阵》（Cube）</strong></a>，姑且算是童年阴影<a href="https://movie.douban.com/subject/2156754/" target="_blank" rel="noopener noreferrer"><strong>《魔方大厦》</strong></a>的后传、<a href="https://movie.douban.com/subject/1417598/" target="_blank" rel="noopener noreferrer"><strong>《电锯惊魂》</strong></a>的前传。电影里那座由无数房间平移重组而成的巨大立方体，跟这个海底捞拼图玩的其实是一套东西。
+      </p>
+    </article>
+
+    <nav class="post-nav-wrap" aria-label="文章导航">
+  <a class="post-nav-card prev" href="../00010_What_Is_Wasted/"><span class="post-nav-label">← 上一篇 · 2025-04-26</span><span class="post-nav-title">“吃完这点，别浪费！”是自欺欺人</span></a>
+  <a class="post-nav-card next" href="../00013_Family_Boundaries/"><span class="post-nav-label">下一篇 · 2026-12-20 →</span><span class="post-nav-title">为什么自古婆媳爱打仗，赘婿不好当，舔狗终成伤？</span></a>
+</nav>
+    <section class="comments-wrap" id="comments">
+  <h2 class="comments-title">💬 评论与讨论</h2>
+  <script src="https://giscus.app/client.js"
+    data-repo="heqingy/heqingy.github.io"
+    data-repo-id="R_kgDONI7SNQ"
+    data-category="General"
+    data-category-id="DIC_kwDONI7SNc4Cj8Ck"
+    data-mapping="pathname"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="top"
+    data-theme="light"
+    data-lang="zh-CN"
+    data-loading="lazy"
+    crossorigin="anonymous"
+    async>
+  </script>
+</section>
+  </main>
+
+  <footer>
+    <span>© Heqing's Blog · 交互式图文实验</span>
+    <span><a href="https://github.com/heqingy" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://www.linkedin.com/in/heqing-ya/" target="_blank" rel="noopener noreferrer">LinkedIn</a></span>
+  </footer>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // 0. SHARED SOUND SYNTHESIZER (Tactile Plastic Click-Clack)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+    function playSlideSound(pitchMult = 1.0) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        // Short woody/ABS plastic click
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520 * pitchMult, now);
+        osc.frequency.exponentialRampToValueAtTime(175 * pitchMult, now + 0.048);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+
+        // Subtle plastic scrape burst
+        const bufSize = Math.floor(audioCtx.sampleRate * 0.035);
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1800 * pitchMult;
+        const ng = audioCtx.createGain();
+        ng.gain.value = 0.08;
+        noise.connect(filter);
+        filter.connect(ng);
+        ng.connect(audioCtx.destination);
+        noise.start(now);
+      } catch (e) {}
+    }
+
+    function playWinChime() {
+      if (!soundEnabled) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        setTimeout(() => {
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.35);
+          } catch (e) {}
+        }, i * 80);
+      });
+    }
+
+    // =========================================================================
+    // 1. PUZZLE LOGIC HELPERS (10-slot physical model & 9-slot 8-puzzle)
+    // =========================================================================
+    // 10-slot model: indices 0..8 are 3x3 grid, index 9 is bottom-right pocket (below idx 8)
+    const ADJ10 = [
+      [1, 3],       // 0
+      [0, 2, 4],    // 1
+      [1, 5],       // 2
+      [0, 4, 6],    // 3
+      [1, 3, 5, 7], // 4
+      [2, 4, 8],    // 5
+      [3, 7],       // 6
+      [4, 6, 8],    // 7
+      [5, 7, 9],    // 8 (connects to pocket 9!)
+      [8]           // 9 (pocket)
+    ];
+
+    const ADJ9 = [
+      [1, 3],
+      [0, 2, 4],
+      [1, 5],
+      [0, 4, 6],
+      [1, 3, 5, 7],
+      [2, 4, 8],
+      [3, 7],
+      [4, 6, 8],
+      [5, 7]
+    ];
+
+    function moveDirectionLabel(fromBlank, toBlank) {
+      if (fromBlank === 9 && toBlank === 8) return '↑';
+      if (fromBlank === 8 && toBlank === 9) return '↓';
+      const r1 = Math.floor(fromBlank / 3), c1 = fromBlank % 3;
+      const r2 = Math.floor(toBlank / 3), c2 = toBlank % 3;
+      if (r2 < r1) return '↑';
+      if (r2 > r1) return '↓';
+      if (c2 < c1) return '←';
+      return '→';
+    }
+
+    function stateKey9(arr) {
+      return arr.slice(0, 9).join('');
+    }
+
+    // A* Solver for 8-puzzle (array of 9 items, 0 = blank, goal = [1,2,3,4,5,6,7,8,0])
+    function solveAStar8(startArr, goalArr = [1, 2, 3, 4, 5, 6, 7, 8, 0]) {
+      const t0 = performance.now();
+      const goalKey = goalArr.join('');
+      const startKey = startArr.join('');
+      if (startKey === goalKey) {
+        return { path: [startArr.slice()], moves: [], explored: 1, ms: performance.now() - t0, treeEdges: [], visitedOrder: [startKey] };
+      }
+
+      const goalPos = {};
+      for (let i = 0; i < 9; i++) goalPos[goalArr[i]] = [Math.floor(i / 3), i % 3];
+
+      function manhattan(arr) {
+        let d = 0;
+        for (let i = 0; i < 9; i++) {
+          const v = arr[i];
+          if (v === 0) continue;
+          const [gr, gc] = goalPos[v];
+          d += Math.abs(Math.floor(i / 3) - gr) + Math.abs((i % 3) - gc);
+        }
+        return d;
+      }
+
+      // Simple binary min-heap for speed
+      const heap = [];
+      function push(node) {
+        heap.push(node);
+        let i = heap.length - 1;
+        while (i > 0) {
+          const p = (i - 1) >> 1;
+          if (heap[p].f <= heap[i].f) break;
+          [heap[p], heap[i]] = [heap[i], heap[p]];
+          i = p;
+        }
+      }
+      function pop() {
+        const top = heap[0];
+        const last = heap.pop();
+        if (heap.length > 0) {
+          heap[0] = last;
+          let i = 0;
+          while (true) {
+            let l = 2 * i + 1, r = 2 * i + 2, s = i;
+            if (l < heap.length && heap[l].f < heap[s].f) s = l;
+            if (r < heap.length && heap[r].f < heap[s].f) s = r;
+            if (s === i) break;
+            [heap[i], heap[s]] = [heap[s], heap[i]];
+            i = s;
+          }
+        }
+        return top;
+      }
+
+      const gScore = new Map([[startKey, 0]]);
+      const parent = new Map();
+      const stateMap = new Map([[startKey, startArr.slice()]]);
+      const visitedOrder = [];
+      const treeEdges = [];
+      const closed = new Set();
+
+      push({ key: startKey, arr: startArr.slice(), g: 0, f: manhattan(startArr) });
+
+      while (heap.length > 0) {
+        const cur = pop();
+        if (closed.has(cur.key)) continue;
+        closed.add(cur.key);
+        visitedOrder.push(cur.key);
+
+        if (cur.key === goalKey) {
+          const path = [];
+          const moves = [];
+          let k = goalKey;
+          while (k !== startKey) {
+            path.push(stateMap.get(k));
+            const p = parent.get(k);
+            moves.push(p.dir);
+            k = p.prev;
+          }
+          path.push(startArr.slice());
+          path.reverse();
+          moves.reverse();
+          return { path, moves, explored: closed.size, ms: performance.now() - t0, treeEdges, visitedOrder, stateMap };
+        }
+
+        const blank = cur.arr.indexOf(0);
+        for (const nb of ADJ9[blank]) {
+          const next = cur.arr.slice();
+          next[blank] = next[nb];
+          next[nb] = 0;
+          const nk = next.join('');
+          const ng = cur.g + 1;
+          if (!gScore.has(nk) || ng < gScore.get(nk)) {
+            gScore.set(nk, ng);
+            parent.set(nk, { prev: cur.key, dir: moveDirectionLabel(blank, nb) });
+            stateMap.set(nk, next);
+            if (treeEdges.length < 400) {
+              treeEdges.push([cur.key, nk, moveDirectionLabel(blank, nb)]);
+            }
+            push({ key: nk, arr: next, g: ng, f: ng + manhattan(next) });
+          }
+        }
+      }
+      return null;
+    }
+
+    // Constrained BFS for Stage 4 Subgroup Reduction
+    function constrainedBFS(start9, lockedSet, goalCheck) {
+      const startKey = start9.join('');
+      if (goalCheck(start9)) return [];
+      const queue = [{ arr: start9.slice(), path: [] }];
+      const visited = new Set([startKey]);
+      let head = 0;
+      while (head < queue.length) {
+        const { arr, path } = queue[head++];
+        const blank = arr.indexOf(0);
+        for (const nb of ADJ9[blank]) {
+          if (lockedSet.has(nb)) continue;
+          const next = arr.slice();
+          next[blank] = next[nb];
+          next[nb] = 0;
+          const key = next.join('');
+          if (visited.has(key)) continue;
+          visited.add(key);
+          const nextPath = path.concat(nb); // index of tile moved into blank
+          if (goalCheck(next)) return nextPath;
+          queue.push({ arr: next, path: nextPath });
+        }
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 2. PROCEDURAL COW ART & HEIGHTMAP GENERATOR (Matches Haidilao Photo!)
+    // =========================================================================
+    function createCowArtCanvases() {
+      const S = 900;
+      const colorCanvas = document.createElement('canvas');
+      colorCanvas.width = S; colorCanvas.height = S;
+      const ctx = colorCanvas.getContext('2d');
+
+      const heightCanvas = document.createElement('canvas');
+      heightCanvas.width = S; heightCanvas.height = S;
+      const hctx = heightCanvas.getContext('2d');
+
+      // White glossy tile base
+      ctx.fillStyle = '#faf9f6';
+      ctx.fillRect(0, 0, S, S);
+      hctx.fillStyle = '#000000';
+      hctx.fillRect(0, 0, S, S);
+
+      // Helper for drawing orange 5-point stars
+      function drawStar(c, cx, cy, outerR, innerR, rot = -Math.PI / 2) {
+        c.save();
+        c.translate(cx, cy);
+        c.rotate(rot);
+        c.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = (i * Math.PI) / 5;
+          if (i === 0) c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        c.closePath();
+        c.fillStyle = '#f28c28';
+        c.fill();
+        c.restore();
+      }
+      drawStar(ctx, 236, 72, 23, 11, 0.2);
+      drawStar(ctx, 48, 438, 22, 10, -0.3);
+      drawStar(ctx, 772, 815, 25, 12, 0.15);
+
+      // Soft puffy relief painter on heightCanvas
+      function puffEllipse(cx, cy, rx, ry, rot, val, blurPx = 18) {
+        hctx.save();
+        hctx.translate(cx, cy);
+        hctx.rotate(rot);
+        hctx.filter = `blur(${blurPx}px)`;
+        const g = hctx.createRadialGradient(0, -ry * 0.1, rx * 0.08, 0, 0, Math.max(rx, ry));
+        const v = Math.round(val * 255);
+        const vEdge = Math.round(val * 145);
+        g.addColorStop(0, `rgb(${v},${v},${v})`);
+        g.addColorStop(0.72, `rgb(${vEdge},${vEdge},${vEdge})`);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        hctx.fillStyle = g;
+        hctx.beginPath();
+        hctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        hctx.fill();
+        hctx.restore();
+      }
+
+      // Color gradient helper for glossy molded caramel plastic
+      function brownGrad(cx, cy, r, light = '#d99e7c', mid = '#b47553', dark = '#7a462b') {
+        const g = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.28, r * 0.08, cx, cy, r);
+        g.addColorStop(0, light);
+        g.addColorStop(0.55, mid);
+        g.addColorStop(1, dark);
+        return g;
+      }
+
+      // ---- 1. TAIL (top-left to mid-left) ----
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#9e6243';
+      ctx.lineWidth = 42;
+      ctx.beginPath();
+      ctx.moveTo(195, 455);
+      ctx.bezierCurveTo(105, 410, 120, 275, 165, 200);
+      ctx.stroke();
+      ctx.strokeStyle = '#c88c6a';
+      ctx.lineWidth = 22;
+      ctx.beginPath();
+      ctx.moveTo(192, 448);
+      ctx.bezierCurveTo(110, 405, 125, 278, 166, 202);
+      ctx.stroke();
+
+      // Tail dark chocolate tuft
+      ctx.beginPath();
+      ctx.moveTo(160, 215);
+      ctx.bezierCurveTo(100, 185, 78, 125, 118, 92);
+      ctx.bezierCurveTo(165, 78, 210, 130, 195, 195);
+      ctx.closePath();
+      ctx.fillStyle = brownGrad(145, 145, 75, '#7e4a30', '#4f2816', '#33170b');
+      ctx.fill();
+      ctx.restore();
+
+      puffEllipse(145, 150, 56, 60, -0.3, 0.72, 14);
+      puffEllipse(142, 325, 36, 95, 0.12, 0.56, 14);
+
+      // ---- 2. CHUBBY BODY & HIND LEGS ----
+      // Left hind leg protruding near (1,0)
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(150, 515, 118, 86, 0.22, 0, Math.PI * 2);
+      ctx.fillStyle = brownGrad(145, 505, 125);
+      ctx.fill();
+      // Left hind hoof
+      ctx.beginPath();
+      ctx.ellipse(68, 495, 42, 54, -0.3, 0, Math.PI * 2);
+      ctx.fillStyle = brownGrad(62, 488, 55, '#78442a', '#4a2515', '#2e1409');
+      ctx.fill();
+      // Bottom curled hind paw in (2,0)
+      ctx.beginPath();
+      ctx.ellipse(175, 718, 85, 62, 0.12, 0, Math.PI * 2);
+      ctx.fillStyle = brownGrad(165, 708, 90, '#7c472c', '#532a18', '#33170b');
+      ctx.fill();
+      ctx.restore();
+
+      puffEllipse(155, 520, 110, 82, 0.2, 0.78, 16);
+      puffEllipse(68, 495, 45, 52, -0.25, 0.8, 12);
+      puffEllipse(175, 715, 80, 58, 0.1, 0.72, 14);
+
+      // Main torso & belly
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(395, 605, 295, 215, 0.05, 0, Math.PI * 2);
+      ctx.fillStyle = brownGrad(355, 565, 310, '#cf9470', '#a96b4a', '#744228');
+      ctx.fill();
+      ctx.restore();
+      puffEllipse(400, 605, 280, 200, 0.05, 0.85, 24);
+
+      // White chest patch under neck (bottom-right)
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(610, 685, 122, 118, -0.1, 0, Math.PI * 2);
+      const wg = ctx.createRadialGradient(595, 660, 15, 610, 685, 130);
+      wg.addColorStop(0, '#ffffff');
+      wg.addColorStop(0.7, '#ebe8e3');
+      wg.addColorStop(1, '#c8c3bc');
+      ctx.fillStyle = wg;
+      ctx.fill();
+      ctx.restore();
+      puffEllipse(610, 685, 110, 105, -0.1, 0.82, 18);
+
+      // Golden ribbon & shiny bell on chest
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(525, 610);
+      ctx.quadraticCurveTo(615, 650, 715, 610);
+      ctx.lineWidth = 28;
+      ctx.strokeStyle = '#d6c462';
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = '#f5eb9e';
+      ctx.stroke();
+
+      // Bell sphere
+      ctx.beginPath();
+      ctx.arc(628, 695, 56, 0, Math.PI * 2);
+      const bg = ctx.createRadialGradient(610, 672, 8, 628, 695, 60);
+      bg.addColorStop(0, '#fff7ba');
+      bg.addColorStop(0.45, '#d1bd56');
+      bg.addColorStop(1, '#857024');
+      ctx.fillStyle = bg;
+      ctx.fill();
+      // Bell keyhole
+      ctx.fillStyle = '#4e3e12';
+      ctx.beginPath();
+      ctx.arc(628, 710, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(625, 712, 6, 18);
+      ctx.restore();
+      puffEllipse(628, 695, 56, 56, 0, 0.96, 10);
+
+      // Front raised paws (2,1 and 2,2)
+      // Left front paw (viewer's left, in tile (2,1))
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(462, 678, 86, 118, -0.08, 0, Math.PI * 2);
+      ctx.fillStyle = brownGrad(450, 665, 115, '#cf9470', '#a96b4a', '#6e3d24');
+      ctx.fill();
+      // Hoof tip
+      ctx.beginPath();
+      ctx.ellipse(468, 594, 52, 34, 0, 0, Math.PI * 2);
+      ctx.fillStyle = brownGrad(462, 588, 48, '#7b462b', '#492414', '#2c1308');
+      ctx.fill();
+      ctx.restore();
+      puffEllipse(462, 678, 82, 110, -0.08, 0.95, 14);
+
+      // Right front paw (viewer's right, in tile (2,2))
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(752, 638, 78, 106, 0.14, 0, Math.PI * 2);
+      ctx.fillStyle = brownGrad(740, 625, 105, '#cf9470', '#a96b4a', '#6e3d24');
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(762, 565, 48, 32, 0.1, 0, Math.PI * 2);
+      ctx.fillStyle = brownGrad(756, 558, 44, '#7b462b', '#492414', '#2c1308');
+      ctx.fill();
+      ctx.restore();
+      puffEllipse(752, 638, 74, 98, 0.14, 0.92, 14);
+
+      // ---- 3. EARS ----
+      function drawEar(cx, cy, rot) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 62, 84, 0, 0, Math.PI * 2);
+        ctx.fillStyle = brownGrad(-10, -15, 84, '#c78c68', '#9f6142', '#6e3d24');
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(4, 12, 32, 48, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#472313';
+        ctx.fill();
+        ctx.restore();
+        puffEllipse(cx, cy, 58, 78, rot, 0.78, 12);
+      }
+      drawEar(288, 250, -0.25);
+      drawEar(802, 245, 0.25);
+
+      // ---- 4. YELLOW HORNS ----
+      function drawHorn(cx, cy, rot) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        ctx.moveTo(-42, 45);
+        ctx.quadraticCurveTo(-36, -42, 0, -52);
+        ctx.quadraticCurveTo(36, -42, 42, 45);
+        ctx.closePath();
+        const hg = ctx.createRadialGradient(-10, -18, 6, 0, 0, 58);
+        hg.addColorStop(0, '#fffcd1');
+        hg.addColorStop(0.55, '#e8df77');
+        hg.addColorStop(1, '#b9a63d');
+        ctx.fillStyle = hg;
+        ctx.fill();
+        ctx.restore();
+        puffEllipse(cx, cy, 42, 50, rot, 0.88, 10);
+      }
+      drawHorn(412, 145, -0.28);
+      drawHorn(678, 142, 0.28);
+
+      // ---- 5. BIG ROUND CHUBBY HEAD ----
+      ctx.save();
+      // Upper cranium
+      ctx.beginPath();
+      ctx.ellipse(552, 310, 220, 175, 0, 0, Math.PI * 2);
+      ctx.fillStyle = brownGrad(510, 260, 240, '#dba07e', '#b67654', '#7a452a');
+      ctx.fill();
+      // Puffy lower cheeks
+      ctx.beginPath();
+      ctx.ellipse(556, 425, 255, 165, 0, 0, Math.PI * 2);
+      ctx.fillStyle = brownGrad(515, 385, 265, '#dfa483', '#b87856', '#7b462b');
+      ctx.fill();
+      // Glossy forehead highlight
+      ctx.beginPath();
+      ctx.ellipse(490, 232, 76, 36, -0.2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 242, 230, 0.22)';
+      ctx.fill();
+      ctx.restore();
+
+      puffEllipse(552, 310, 212, 168, 0, 0.92, 20);
+      puffEllipse(556, 428, 246, 158, 0, 0.96, 20);
+
+      // ---- 6. EYES & EYEBROWS ----
+      // Eyebrows
+      ctx.save();
+      ctx.strokeStyle = '#33170b';
+      ctx.lineWidth = 17;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(440, 224);
+      ctx.quadraticCurveTo(475, 206, 512, 232);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(612, 232);
+      ctx.quadraticCurveTo(648, 206, 684, 224);
+      ctx.stroke();
+
+      // Eyes
+      function drawEye(cx, cy) {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 34, 38, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#141110';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(cx - 10, cy - 12, 11, 13, -0.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx + 10, cy + 12, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.fill();
+      }
+      drawEye(488, 294);
+      drawEye(652, 292);
+      ctx.restore();
+
+      // ---- 7. BIG CHOCOLATE SNOUT & HAPPY TONGUE ----
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(592, 434, 86, 66, 0, 0, Math.PI * 2);
+      ctx.fillStyle = brownGrad(576, 412, 92, '#7d4a30', '#4f2918', '#2f150a');
+      ctx.fill();
+      // Cute nostrils
+      ctx.fillStyle = '#251007';
+      ctx.beginPath(); ctx.ellipse(562, 422, 8, 12, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(622, 422, 8, 12, 0.2, 0, Math.PI * 2); ctx.fill();
+      // Happy mouth & pink tongue
+      ctx.beginPath();
+      ctx.arc(592, 452, 22, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.fillStyle = '#2a0f08';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(594, 464, 14, 11, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#e88b8b';
+      ctx.fill();
+      ctx.restore();
+
+      puffEllipse(592, 434, 82, 62, 0, 1.0, 12);
+
+      // Keep cow relief continuous across tile boundaries (vertical skirt handled per-tile mesh)
+      hctx.filter = 'none';
+
+      return { colorCanvas, heightCanvas };
+    }
+
+    // Create Meander (回纹) texture for left/right hotpot bezels
+    function createHuiwenTexture() {
+      const c = document.createElement('canvas');
+      c.width = 160; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      function drawMeanderBlock(yOffset) {
+        ctx.save();
+        ctx.translate(22, yOffset);
+        ctx.strokeStyle = '#efe5d6';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'square';
+        ctx.lineJoin = 'miter';
+        // Traditional Chinese double spiral meander motif
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(116, 0);
+        ctx.lineTo(116, 185);
+        ctx.lineTo(0, 185);
+        ctx.lineTo(0, 26);
+        ctx.lineTo(86, 26);
+        ctx.lineTo(86, 159);
+        ctx.lineTo(30, 159);
+        ctx.lineTo(30, 56);
+        ctx.lineTo(58, 56);
+        ctx.lineTo(58, 128);
+        ctx.stroke();
+        ctx.restore();
+      }
+      drawMeanderBlock(36);
+      drawMeanderBlock(280);
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function createNumberTileTexture(num) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      // Soft card surface
+      ctx.fillStyle = num === 9 ? '#fcf3e0' : '#ffffff';
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Subtle inner border
+      ctx.strokeStyle = num === 9 ? '#d99b26' : '#d2e2e6';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(14, 14, 228, 228);
+
+      // Corner coordinate label
+      ctx.fillStyle = '#8b99a4';
+      ctx.font = '600 22px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`#${num}`, 30, 52);
+
+      // Center bold number
+      ctx.fillStyle = num === 9 ? '#b3750c' : '#1b4f5c';
+      ctx.font = '700 124px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(num), 128, 138);
+
+      if (num === 9) {
+        ctx.fillStyle = '#9c6a08';
+        ctx.font = '600 22px sans-serif';
+        ctx.fillText('凹槽位', 128, 214);
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    // Shared art canvases generated once
+    const COW_ART = createCowArtCanvases();
+    const HUIWEN_TEX = createHuiwenTexture();
+    const NUM_TEX = {};
+    for (let i = 1; i <= 9; i++) NUM_TEX[i] = createNumberTileTexture(i);
+
+    // =========================================================================
+    // 3. REUSABLE 3D COW PUZZLE ENGINE (Stage 1 & Stage 2)
+    // =========================================================================
+    class CowPuzzle3D {
+      constructor(containerEl, opts = {}) {
+        this.container = containerEl;
+        this.opts = Object.assign({
+          initialCells: [1, 2, 3, 4, 5, 6, 7, 8, 9, 0],
+          allowOrbit: true,
+          onMove: null,
+          onSolved: null,
+          showBlankCursor: false
+        }, opts);
+
+        this.cells = this.opts.initialCells.slice();
+        this.moves = 0;
+        this.animating = false;
+        this.morphTarget = 0;
+        this.morphCurrent = 0;
+        this.blankViewMode = this.opts.showBlankCursor;
+        this.hoveredTileNum = null;
+
+        this.tileSize = 1.0;
+        this.tileGap = 0.008;
+        this.step = this.tileSize + this.tileGap;
+
+        this._initThree();
+        this._buildTray();
+        this._buildTiles();
+        this._buildBlankCursor();
+        this._syncPositionsInstant();
+        this._bindEvents();
+        this._animate();
+      }
+
+      _initThree() {
+        const w = this.container.clientWidth || 560;
+        const h = this.container.clientHeight || 460;
+        this.scene = new THREE.Scene();
+
+        this.camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 100);
+        const fitZ = (w / h) < 1.25 ? 11.4 / Math.max(0.75, (w / h) * 0.85) : 10.8;
+        this.camera.position.set(0, -0.45, Math.max(10.6, Math.min(13.2, fitZ)));
+        this.camera.lookAt(0, -0.25, 0);
+
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        this.renderer.setSize(w, h);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        this.renderer.outputEncoding = THREE.sRGBEncoding;
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 1.08;
+        this.container.appendChild(this.renderer.domElement);
+
+        // Warm studio 3-point lighting
+        const hemi = new THREE.HemisphereLight(0xfffaf2, 0xc9b8a3, 0.85);
+        this.scene.add(hemi);
+
+        const key = new THREE.DirectionalLight(0xfff6ea, 1.05);
+        key.position.set(4.5, 6.5, 8.0);
+        key.castShadow = true;
+        key.shadow.mapSize.set(1024, 1024);
+        key.shadow.camera.near = 1;
+        key.shadow.camera.far = 24;
+        key.shadow.camera.left = -4.5;
+        key.shadow.camera.right = 4.5;
+        key.shadow.camera.top = 4.5;
+        key.shadow.camera.bottom = -4.5;
+        key.shadow.bias = -0.0008;
+        this.scene.add(key);
+
+        const fill = new THREE.DirectionalLight(0xd9ecf5, 0.45);
+        fill.position.set(-6, -2, 5);
+        this.scene.add(fill);
+
+        const rim = new THREE.DirectionalLight(0xffdfb8, 0.35);
+        rim.position.set(0, 5, -5);
+        this.scene.add(rim);
+
+        // Root pivot for smooth orbital tilt
+        this.rootGroup = new THREE.Group();
+        this.rootGroup.position.y = 0.25;
+        this.scene.add(this.rootGroup);
+
+        this.rotX = 0.14;
+        this.rotY = -0.12;
+        this.targetRotX = 0.14;
+        this.targetRotY = -0.12;
+
+        // Resize observer
+        const ro = new ResizeObserver(() => {
+          requestAnimationFrame(() => {
+            const nw = this.container.clientWidth;
+            const nh = this.container.clientHeight;
+            if (!nw || !nh) return;
+            const asp = nw / nh;
+            this.camera.aspect = asp;
+            const zFit = asp < 1.25 ? 11.4 / Math.max(0.75, asp * 0.85) : 10.8;
+            this.camera.position.z = Math.max(10.6, Math.min(13.2, zFit));
+            this.camera.updateProjectionMatrix();
+            this.renderer.setSize(nw, nh);
+          });
+        });
+        ro.observe(this.container);
+      }
+
+      _roundedRectShape(x, y, w, h, r) {
+        const s = new THREE.Shape();
+        s.moveTo(x + r, y);
+        s.lineTo(x + w - r, y);
+        s.quadraticCurveTo(x + w, y, x + w, y + r);
+        s.lineTo(x + w, y + h - r);
+        s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        s.lineTo(x + r, y + h);
+        s.quadraticCurveTo(x, y + h, x, y + h - r);
+        s.lineTo(x, y + r);
+        s.quadraticCurveTo(x, y, x + r, y);
+        return s;
+      }
+
+      _buildTray() {
+        this.trayGroup = new THREE.Group();
+        this.rootGroup.add(this.trayGroup);
+
+        const trayMat = new THREE.MeshPhysicalMaterial({
+          color: 0xc29a70,
+          roughness: 0.42,
+          metalness: 0.02,
+          clearcoat: 0.22,
+          clearcoatRoughness: 0.38,
+          transparent: true,
+          opacity: 1
+        });
+        const innerMat = new THREE.MeshStandardMaterial({
+          color: 0xa47b52,
+          roughness: 0.58,
+          transparent: true,
+          opacity: 1
+        });
+        this.trayMaterials = [trayMat, innerMat];
+
+        // Outer dimensions matching the Haidilao hotpot frame
+        const xMin = -2.28, xMax = 2.28;
+        const yBottom = -2.84, yTop = 2.18;
+        const W = xMax - xMin;
+        const H = yTop - yBottom;
+
+        // 1. Solid backplate
+        const backShape = this._roundedRectShape(xMin, yBottom, W, H, 0.56);
+        const backGeo = new THREE.ExtrudeGeometry(backShape, {
+          depth: 0.22,
+          bevelEnabled: true,
+          bevelThickness: 0.05,
+          bevelSize: 0.05,
+          bevelSegments: 4
+        });
+        const backMesh = new THREE.Mesh(backGeo, innerMat);
+        backMesh.position.z = -0.34;
+        backMesh.receiveShadow = true;
+        backMesh.castShadow = true;
+        this.trayGroup.add(backMesh);
+
+        // 2. Front faceplate with L-shaped cutout (3x3 grid + bottom-right pocket)
+        const faceShape = this._roundedRectShape(xMin, yBottom, W, H, 0.56);
+        const hole = new THREE.Path();
+        const gL = -1.525, gR = 1.525, gT = 1.525, gB = -1.525;
+        const pL = 0.495, pB = -2.535;
+        hole.moveTo(gL, gT);
+        hole.lineTo(gR, gT);
+        hole.lineTo(gR, pB);
+        hole.lineTo(pL, pB);
+        hole.lineTo(pL, gB);
+        hole.lineTo(gL, gB);
+        hole.closePath();
+        faceShape.holes.push(hole);
+
+        const faceGeo = new THREE.ExtrudeGeometry(faceShape, {
+          depth: 0.24,
+          bevelEnabled: true,
+          bevelThickness: 0.04,
+          bevelSize: 0.04,
+          bevelSegments: 3
+        });
+        const faceMesh = new THREE.Mesh(faceGeo, trayMat);
+        faceMesh.position.z = -0.10;
+        faceMesh.receiveShadow = true;
+        faceMesh.castShadow = true;
+        this.trayGroup.add(faceMesh);
+
+        // 3. Raised outer lip rim (like the photo's molded border)
+        const rimOuter = this._roundedRectShape(xMin - 0.02, yBottom - 0.02, W + 0.04, H + 0.04, 0.58);
+        const rimInner = this._roundedRectShape(xMin + 0.14, yBottom + 0.14, W - 0.28, H - 0.28, 0.44);
+        rimOuter.holes.push(rimInner);
+        const rimGeo = new THREE.ExtrudeGeometry(rimOuter, {
+          depth: 0.09,
+          bevelEnabled: true,
+          bevelThickness: 0.03,
+          bevelSize: 0.03,
+          bevelSegments: 3
+        });
+        const rimMesh = new THREE.Mesh(rimGeo, trayMat);
+        rimMesh.position.z = 0.13;
+        rimMesh.castShadow = true;
+        this.trayGroup.add(rimMesh);
+
+        // 4. Two iconic Haidilao hotpot side handles (双耳把手)
+        const handleShape = this._roundedRectShape(-0.22, -0.58, 0.44, 1.16, 0.14);
+        const handleGeo = new THREE.ExtrudeGeometry(handleShape, {
+          depth: 0.22,
+          bevelEnabled: true,
+          bevelThickness: 0.04,
+          bevelSize: 0.04,
+          bevelSegments: 3
+        });
+        const leftHandle = new THREE.Mesh(handleGeo, trayMat);
+        leftHandle.position.set(xMin - 0.16, -0.30, -0.24);
+        leftHandle.castShadow = true;
+        const rightHandle = new THREE.Mesh(handleGeo, trayMat);
+        rightHandle.position.set(xMax + 0.16, -0.30, -0.24);
+        rightHandle.castShadow = true;
+        this.trayGroup.add(leftHandle, rightHandle);
+
+        // 5. Seven diagonal grooves on top bezel
+        const ventGeo = new THREE.BoxGeometry(0.08, 0.34, 0.05);
+        for (let i = 0; i < 7; i++) {
+          const vent = new THREE.Mesh(ventGeo, innerMat);
+          vent.position.set(-1.35 + i * 0.45, 1.88, 0.16);
+          vent.rotation.z = -0.35;
+          this.trayGroup.add(vent);
+        }
+
+        // 6. Huiwen (回纹) meander panels on left & right bezels
+        const hwMat = new THREE.MeshStandardMaterial({
+          map: HUIWEN_TEX,
+          roughness: 0.45,
+          transparent: true,
+          opacity: 1
+        });
+        this.trayMaterials.push(hwMat);
+        const hwGeo = new THREE.PlaneGeometry(0.46, 2.85);
+        const hwL = new THREE.Mesh(hwGeo, hwMat);
+        hwL.position.set(-1.89, 0.0, 0.185);
+        const hwR = new THREE.Mesh(hwGeo, hwMat);
+        hwR.position.set(1.89, 0.0, 0.185);
+        this.trayGroup.add(hwL, hwR);
+
+        // 7. Bottom bezel slider lock groove & round beige knob
+        const grooveShape = this._roundedRectShape(-0.92, -2.28, 1.24, 0.34, 0.17);
+        const grooveGeo = new THREE.ExtrudeGeometry(grooveShape, { depth: 0.04, bevelEnabled: false });
+        const grooveMesh = new THREE.Mesh(grooveGeo, innerMat);
+        grooveMesh.position.z = 0.15;
+        this.trayGroup.add(grooveMesh);
+
+        const knobGeo = new THREE.CylinderGeometry(0.16, 0.18, 0.14, 24);
+        knobGeo.rotateX(Math.PI / 2);
+        this.lockKnob = new THREE.Mesh(knobGeo, trayMat);
+        this.lockKnob.position.set(-0.68, -2.11, 0.22);
+        this.lockKnob.castShadow = true;
+        this.trayGroup.add(this.lockKnob);
+
+        // 8. Molded vertical ribs inside the bottom-right parking pocket
+        const ribGeo = new THREE.BoxGeometry(0.05, 0.42, 0.04);
+        for (let i = 0; i < 3; i++) {
+          const rib = new THREE.Mesh(ribGeo, trayMat);
+          rib.position.set(0.76 + i * 0.28, -2.35, -0.06);
+          this.trayGroup.add(rib);
+        }
+
+        // Subtle recessed pocket glow ring (guides first move)
+        const pocketGuideGeo = new THREE.RingGeometry(0.32, 0.42, 32);
+        this.pocketGuideMat = new THREE.MeshBasicMaterial({
+          color: 0xd99b26,
+          transparent: true,
+          opacity: 0.0,
+          side: THREE.DoubleSide
+        });
+        this.pocketGuide = new THREE.Mesh(pocketGuideGeo, this.pocketGuideMat);
+        this.pocketGuide.position.set(this.step, -2 * this.step, -0.03);
+        this.trayGroup.add(this.pocketGuide);
+      }
+
+      _buildTiles() {
+        this.tiles = {}; // tileNum (1..9) -> { group, reliefGeo, basePos, reliefZ, cowMat, numMat, borderMat }
+        this.pickMeshes = [];
+
+        const hCtx = COW_ART.heightCanvas.getContext('2d');
+        const hImg = hCtx.getImageData(0, 0, 900, 900).data;
+
+        const baseGeo = new THREE.BoxGeometry(this.tileSize, this.tileSize, 0.20);
+        const tileSideMat = new THREE.MeshPhysicalMaterial({
+          color: 0xfaf8f4,
+          roughness: 0.25,
+          clearcoat: 0.4
+        });
+
+        for (let tileNum = 1; tileNum <= 9; tileNum++) {
+          const homeIdx = tileNum - 1;
+          const homeRow = Math.floor(homeIdx / 3);
+          const homeCol = homeIdx % 3;
+
+          const group = new THREE.Group();
+          this.rootGroup.add(group);
+
+          // Base white tile slab
+          const slab = new THREE.Mesh(baseGeo, tileSideMat);
+          slab.castShadow = true;
+          slab.receiveShadow = true;
+          slab.userData.tileNum = tileNum;
+          group.add(slab);
+          this.pickMeshes.push(slab);
+
+          // Slice 300x300 color texture for this tile
+          const sliceCanvas = document.createElement('canvas');
+          sliceCanvas.width = 300; sliceCanvas.height = 300;
+          const sctx = sliceCanvas.getContext('2d');
+          sctx.drawImage(COW_ART.colorCanvas, homeCol * 300, homeRow * 300, 300, 300, 0, 0, 300, 300);
+          const sliceTex = new THREE.CanvasTexture(sliceCanvas);
+          sliceTex.encoding = THREE.sRGBEncoding;
+
+          // Subdivided 3D relief surface on top of tile with crisp watertight vertical edge walls
+          const segs = 40;
+          const half = (this.tileSize * 0.998) / 2;
+          const innerHalf = half - 0.008;
+          const reliefGeo = new THREE.PlaneGeometry(this.tileSize * 0.998, this.tileSize * 0.998, segs, segs);
+          const pos = reliefGeo.attributes.position;
+          const reliefZ = new Float32Array(pos.count);
+
+          for (let iy = 0; iy <= segs; iy++) {
+            for (let ix = 0; ix <= segs; ix++) {
+              const i = iy * (segs + 1) + ix;
+              const isBorder = (ix === 0 || ix === segs || iy === 0 || iy === segs);
+              // Pack interior vertices tightly right up to the vertical edge skirt (0.008 inset)
+              let vx, vy;
+              if (ix === 0) vx = -half;
+              else if (ix === segs) vx = half;
+              else vx = -innerHalf + ((ix - 1) / (segs - 2)) * (innerHalf * 2);
+
+              if (iy === 0) vy = half;
+              else if (iy === segs) vy = -half;
+              else vy = innerHalf - ((iy - 1) / (segs - 2)) * (innerHalf * 2);
+
+              pos.setX(i, vx);
+              pos.setY(i, vy);
+
+              const u = (vx / (half * 2)) + 0.5; // 0..1 left-right
+              const v = 0.5 - (vy / (half * 2)); // 0..1 top-bottom
+              const px = Math.min(899, Math.max(0, Math.floor(homeCol * 300 + u * 299)));
+              const py = Math.min(899, Math.max(0, Math.floor(homeRow * 300 + v * 299)));
+              const hVal = hImg[(py * 900 + px) * 4] / 255.0;
+              const zDisp = isBorder ? 0 : Math.pow(hVal, 0.85) * 0.28;
+              reliefZ[i] = zDisp;
+              pos.setZ(i, zDisp);
+            }
+          }
+          reliefGeo.computeVertexNormals();
+
+          const cowMat = new THREE.MeshPhysicalMaterial({
+            map: sliceTex,
+            roughness: 0.24,
+            metalness: 0.04,
+            clearcoat: 0.65,
+            clearcoatRoughness: 0.18,
+            transparent: true,
+            opacity: 1
+          });
+
+          const reliefMesh = new THREE.Mesh(reliefGeo, cowMat);
+          reliefMesh.position.z = 0.101;
+          reliefMesh.castShadow = true;
+          reliefMesh.receiveShadow = true;
+          reliefMesh.userData.tileNum = tileNum;
+          group.add(reliefMesh);
+          this.pickMeshes.push(reliefMesh);
+
+          // Abstract number plane (fades in during morph)
+          const numMat = new THREE.MeshStandardMaterial({
+            map: NUM_TEX[tileNum],
+            roughness: 0.35,
+            transparent: true,
+            opacity: 0
+          });
+          const numMesh = new THREE.Mesh(new THREE.PlaneGeometry(this.tileSize * 0.992, this.tileSize * 0.992), numMat);
+          numMesh.position.z = 0.112;
+          numMesh.userData.tileNum = tileNum;
+          group.add(numMesh);
+
+          // Subtle hover/movable glow outline
+          const edgeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(this.tileSize + 0.006, this.tileSize + 0.006, 0.22));
+          const edgeMat = new THREE.LineBasicMaterial({ color: 0xc46835, transparent: true, opacity: 0 });
+          const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
+          group.add(edgeLines);
+
+          this.tiles[tileNum] = {
+            group,
+            reliefGeo,
+            reliefZ,
+            cowMat,
+            numMat,
+            edgeMat,
+            curPos: new THREE.Vector3(),
+            targetPos: new THREE.Vector3()
+          };
+        }
+      }
+
+      _buildBlankCursor() {
+        this.blankGroup = new THREE.Group();
+        this.rootGroup.add(this.blankGroup);
+
+        // Glowing translucent frame representing the Blank Token
+        const box = new THREE.BoxGeometry(this.tileSize * 0.92, this.tileSize * 0.92, 0.14);
+        const mat = new THREE.MeshBasicMaterial({
+          color: 0x26a6bf,
+          transparent: true,
+          opacity: 0.24
+        });
+        const mesh = new THREE.Mesh(box, mat);
+        this.blankGroup.add(mesh);
+
+        const wire = new THREE.LineSegments(
+          new THREE.EdgesGeometry(box),
+          new THREE.LineBasicMaterial({ color: 0x0ea5e9 })
+        );
+        this.blankGroup.add(wire);
+
+        // 4 directional arrow indicators radiating out from blank
+        this.dirArrows = {};
+        const dirs = {
+          up:    { x: 0, y: 0.62, rot: 0 },
+          down:  { x: 0, y: -0.62, rot: Math.PI },
+          left:  { x: -0.62, y: 0, rot: Math.PI / 2 },
+          right: { x: 0.62, y: 0, rot: -Math.PI / 2 }
+        };
+        const arrowShape = new THREE.Shape();
+        arrowShape.moveTo(0, 0.19);
+        arrowShape.lineTo(0.15, -0.04);
+        arrowShape.lineTo(0.06, -0.04);
+        arrowShape.lineTo(0.06, -0.17);
+        arrowShape.lineTo(-0.06, -0.17);
+        arrowShape.lineTo(-0.06, -0.04);
+        arrowShape.lineTo(-0.15, -0.04);
+        arrowShape.closePath();
+        const arrowGeo = new THREE.ExtrudeGeometry(arrowShape, { depth: 0.05, bevelEnabled: false });
+        const arrowMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.35 });
+
+        Object.entries(dirs).forEach(([k, d]) => {
+          const m = new THREE.Mesh(arrowGeo, arrowMat);
+          m.position.set(d.x, d.y, 0.14);
+          m.rotation.z = d.rot;
+          this.blankGroup.add(m);
+          this.dirArrows[k] = m;
+        });
+
+        this.blankCurPos = new THREE.Vector3();
+        this.blankTargetPos = new THREE.Vector3();
+        this.blankGroup.visible = this.blankViewMode;
+      }
+
+      slotToXYZ(idx) {
+        if (idx === 9) {
+          return new THREE.Vector3(this.step, -2 * this.step, 0);
+        }
+        const r = Math.floor(idx / 3);
+        const c = idx % 3;
+        return new THREE.Vector3((c - 1) * this.step, (1 - r) * this.step, 0);
+      }
+
+      _syncPositionsInstant() {
+        for (let idx = 0; idx < 10; idx++) {
+          const val = this.cells[idx];
+          const p = this.slotToXYZ(idx);
+          if (val === 0) {
+            this.blankCurPos.copy(p);
+            this.blankTargetPos.copy(p);
+            this.blankGroup.position.copy(p);
+          } else {
+            const t = this.tiles[val];
+            t.curPos.copy(p);
+            t.targetPos.copy(p);
+            t.group.position.copy(p);
+          }
+        }
+        this._updateBlankArrows();
+      }
+
+      _syncTargets() {
+        for (let idx = 0; idx < 10; idx++) {
+          const val = this.cells[idx];
+          const p = this.slotToXYZ(idx);
+          if (val === 0) {
+            this.blankTargetPos.copy(p);
+          } else {
+            this.tiles[val].targetPos.copy(p);
+          }
+        }
+        this._updateBlankArrows();
+      }
+
+      _updateBlankArrows() {
+        const blank = this.cells.indexOf(0);
+        if (blank === 9) {
+          this.dirArrows.up.visible = true;
+          this.dirArrows.down.visible = false;
+          this.dirArrows.left.visible = false;
+          this.dirArrows.right.visible = false;
+          return;
+        }
+        const r = Math.floor(blank / 3), c = blank % 3;
+        this.dirArrows.up.visible = r > 0;
+        this.dirArrows.down.visible = r < 2 || (blank === 8 && this.morphTarget < 0.3);
+        this.dirArrows.left.visible = c > 0;
+        this.dirArrows.right.visible = c < 2;
+      }
+
+      setMorph(val) {
+        this.morphTarget = Math.max(0, Math.min(1, val));
+        this._updateBlankArrows();
+      }
+
+      setBlankView(flag) {
+        this.blankViewMode = !!flag;
+        this.blankGroup.visible = this.blankViewMode;
+        this._updateBlankArrows();
+      }
+
+      setState(newCells, resetMoves = false) {
+        this.cells = newCells.slice();
+        if (resetMoves) this.moves = 0;
+        this._syncTargets();
+      }
+
+      canMoveTile(tileNum) {
+        const tileIdx = this.cells.indexOf(tileNum);
+        const blankIdx = this.cells.indexOf(0);
+        // When abstracted (morph > 0.5), lock tile 9 in pocket if it's already parked
+        if (this.morphTarget > 0.5 && tileIdx === 9) return false;
+        return ADJ10[blankIdx].includes(tileIdx);
+      }
+
+      slideTile(tileNum, silent = false) {
+        const tileIdx = this.cells.indexOf(tileNum);
+        const blankIdx = this.cells.indexOf(0);
+        if (!ADJ10[blankIdx].includes(tileIdx)) return false;
+        if (this.morphTarget > 0.5 && tileIdx === 9) return false;
+
+        const dir = moveDirectionLabel(blankIdx, tileIdx);
+        this.cells[blankIdx] = tileNum;
+        this.cells[tileIdx] = 0;
+        this.moves++;
+        this._syncTargets();
+        if (!silent) playSlideSound(0.95 + Math.random() * 0.14);
+
+        if (this.opts.onMove) this.opts.onMove(this.cells.slice(), tileNum, dir, this.moves);
+        if (this.isSolved() && this.opts.onSolved) {
+          if (!silent) playWinChime();
+          this.opts.onSolved(this.moves);
+        }
+        return true;
+      }
+
+      moveBlankDir(dir) {
+        const blank = this.cells.indexOf(0);
+        let target = -1;
+        if (blank === 9) {
+          if (dir === 'up') target = 8;
+        } else {
+          const r = Math.floor(blank / 3), c = blank % 3;
+          if (dir === 'up' && r > 0) target = (r - 1) * 3 + c;
+          if (dir === 'down') {
+            if (r < 2) target = (r + 1) * 3 + c;
+            else if (blank === 8 && this.morphTarget < 0.5) target = 9;
+          }
+          if (dir === 'left' && c > 0) target = r * 3 + (c - 1);
+          if (dir === 'right' && c < 2) target = r * 3 + (c + 1);
+        }
+        if (target >= 0) {
+          return this.slideTile(this.cells[target]);
+        }
+        return false;
+      }
+
+      isSolved() {
+        for (let i = 0; i < 9; i++) {
+          if (this.cells[i] !== i + 1) return false;
+        }
+        return this.cells[9] === 0;
+      }
+
+      resetCamera() {
+        this.targetRotX = 0.14;
+        this.targetRotY = -0.12;
+      }
+
+      _bindEvents() {
+        const dom = this.renderer.domElement;
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let downX = 0, downY = 0, isDown = false, isDragging = false;
+        let lastX = 0, lastY = 0;
+
+        const getHitTile = (clientX, clientY) => {
+          const rect = dom.getBoundingClientRect();
+          pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, this.camera);
+          const hits = raycaster.intersectObjects(this.pickMeshes, false);
+          if (hits.length > 0) return hits[0].object.userData.tileNum;
+          return null;
+        };
+
+        dom.addEventListener('pointerdown', (e) => {
+          isDown = true;
+          isDragging = false;
+          downX = lastX = e.clientX;
+          downY = lastY = e.clientY;
+          dom.setPointerCapture(e.pointerId);
+        });
+
+        dom.addEventListener('pointermove', (e) => {
+          if (isDown && this.opts.allowOrbit) {
+            const dx = e.clientX - lastX;
+            const dy = e.clientY - lastY;
+            if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) {
+              isDragging = true;
+            }
+            if (isDragging) {
+              this.targetRotY = Math.max(-0.95, Math.min(0.95, this.targetRotY + dx * 0.008));
+              this.targetRotX = Math.max(-0.75, Math.min(0.85, this.targetRotX + dy * 0.008));
+              lastX = e.clientX;
+              lastY = e.clientY;
+            }
+            return;
+          }
+          // Hover highlight
+          const tNum = getHitTile(e.clientX, e.clientY);
+          this.hoveredTileNum = (tNum && this.canMoveTile(tNum)) ? tNum : null;
+          dom.style.cursor = this.hoveredTileNum ? 'pointer' : (this.opts.allowOrbit ? 'grab' : 'default');
+        });
+
+        dom.addEventListener('pointerup', (e) => {
+          if (!isDown) return;
+          isDown = false;
+          if (!isDragging) {
+            const tNum = getHitTile(e.clientX, e.clientY);
+            if (tNum) this.slideTile(tNum);
+          }
+        });
+      }
+
+      _animate() {
+        requestAnimationFrame(() => this._animate());
+        const t = performance.now() * 0.001;
+
+        // Smooth camera orbit
+        this.rotX += (this.targetRotX - this.rotX) * 0.12;
+        this.rotY += (this.targetRotY - this.rotY) * 0.12;
+        this.rootGroup.rotation.x = this.rotX;
+        this.rootGroup.rotation.y = this.rotY;
+
+        // Smooth morph transition (0 = full cow 3D, 1 = flat numbered 8-puzzle)
+        const prevMorph = this.morphCurrent;
+        this.morphCurrent += (this.morphTarget - this.morphCurrent) * 0.1;
+        const morphChanged = Math.abs(this.morphCurrent - prevMorph) > 0.0005;
+
+        // Tray fades out smoothly as morph progresses
+        const trayAlpha = Math.max(0, 1 - this.morphCurrent * 1.45);
+        this.trayGroup.visible = trayAlpha > 0.01;
+        if (this.trayGroup.visible) {
+          this.trayMaterials.forEach(m => { m.opacity = trayAlpha; });
+          this.trayGroup.position.z = -this.morphCurrent * 0.7;
+          // Guide ring pulses when pocket is empty
+          const pocketEmpty = this.cells[9] === 0;
+          this.pocketGuideMat.opacity = pocketEmpty ? (0.35 + 0.3 * Math.sin(t * 4.2)) * trayAlpha : 0;
+          // Lock knob gently shifts when tile 9 is in pocket
+          const targetKnobX = pocketEmpty ? -0.68 : -0.18;
+          this.lockKnob.position.x += (targetKnobX - this.lockKnob.position.x) * 0.12;
+        }
+
+        // Smooth tile sliding & relief flattening
+        const reliefScale = Math.max(0, 1 - this.morphCurrent * 1.15);
+        for (let num = 1; num <= 9; num++) {
+          const tile = this.tiles[num];
+          tile.curPos.lerp(tile.targetPos, 0.24);
+          tile.group.position.copy(tile.curPos);
+
+          // If tile 9 is parked in pocket during full abstraction, nudge it slightly lower & translucent
+          const isParked9 = (num === 9 && this.cells[9] === 9);
+          const parkedFade = isParked9 ? (1 - this.morphCurrent * 0.55) : 1;
+
+          // Subtle hover lift
+          const lift = (this.hoveredTileNum === num) ? 0.08 : 0;
+          tile.group.position.z += (lift - tile.group.position.z) * 0.2;
+
+          // Cow vs number cross-fade
+          tile.cowMat.opacity = Math.max(0, 1 - this.morphCurrent * 1.15) * parkedFade;
+          tile.numMat.opacity = Math.min(1, Math.max(0, (this.morphCurrent - 0.15) * 1.25)) * parkedFade;
+
+          // Update vertex displacement when morphing
+          if (morphChanged) {
+            const pos = tile.reliefGeo.attributes.position;
+            const rz = tile.reliefZ;
+            for (let i = 0; i < pos.count; i++) {
+              pos.setZ(i, rz[i] * reliefScale);
+            }
+            pos.needsUpdate = true;
+            if (reliefScale > 0.02) tile.reliefGeo.computeVertexNormals();
+          }
+
+          // Edge highlight on hover or tile 9 prompt
+          const prompt9 = (num === 9 && this.cells[9] === 0 && this.morphCurrent < 0.2);
+          if (this.hoveredTileNum === num) {
+            tile.edgeMat.color.setHex(0x216e7c);
+            tile.edgeMat.opacity = 0.9;
+          } else if (prompt9) {
+            tile.edgeMat.color.setHex(0xd99b26);
+            tile.edgeMat.opacity = 0.4 + 0.45 * Math.sin(t * 4.5);
+          } else {
+            tile.edgeMat.opacity = 0;
+          }
+        }
+
+        // Smooth blank cursor movement
+        this.blankCurPos.lerp(this.blankTargetPos, 0.24);
+        this.blankGroup.position.copy(this.blankCurPos);
+        if (this.blankGroup.visible) {
+          this.blankGroup.position.z = 0.06 + Math.sin(t * 4) * 0.025;
+        }
+
+        this.renderer.render(this.scene, this.camera);
+      }
+    }
+
+    // =========================================================================
+    // 4. INITIALIZE STAGE 1 (Interactive 3D Haidilao Toy)
+    // =========================================================================
+    const s1StatusText = document.getElementById('s1StatusText');
+    const s1Dot = document.getElementById('s1Dot');
+    const s1Moves = document.getElementById('s1Moves');
+    const s1PocketState = document.getElementById('s1PocketState');
+    const s1Tip = document.getElementById('s1Tip');
+    let s1AutoTimer = null;
+
+    function updateStage1UI(cells, moves) {
+      s1Moves.textContent = moves;
+      const solved = cells.slice(0, 9).every((v, i) => v === i + 1) && cells[9] === 0;
+      const parked = cells[9] !== 0;
+      s1PocketState.textContent = parked ? `停放 #${cells[9]} 块` : '空闲';
+
+      if (solved && moves > 0) {
+        s1Dot.className = 'status-dot';
+        s1StatusText.textContent = `🎉 恭喜复原！共用了 ${moves} 步（1000 元到手！）`;
+        s1Tip.textContent = '🐮 完整小牛已复原！可以再次随机打乱挑战';
+      } else if (solved) {
+        s1Dot.className = 'status-dot';
+        s1StatusText.textContent = '完整复原状态 · 点右下角小牛铃铛滑入凹槽';
+        s1Tip.textContent = '💡 第一步：点击右下角「金铃铛」滑块，让它滑进下方凹槽';
+      } else if (parked && cells.slice(0, 8).every((v, i) => v === i + 1) && cells[8] === 0) {
+        s1Dot.className = 'status-dot amber';
+        s1StatusText.textContent = '就差最后一步！点击凹槽里的 9 号块推回原位';
+        s1Tip.textContent = '✨ 8 个方块已归位，点击底部凹槽里的金铃铛推回去吧！';
+      } else {
+        s1Dot.className = 'status-dot amber';
+        s1StatusText.textContent = '打乱挑战中 · 点击空格相邻的滑块移动';
+        s1Tip.textContent = '👆 点击与空白相邻的小牛块滑动 · 拖动空白处可 360° 观察立体浮雕';
+      }
+    }
+
+    const toy3D = new CowPuzzle3D(document.getElementById('stage1Canvas'), {
+      initialCells: [1, 2, 3, 4, 5, 6, 7, 8, 9, 0],
+      onMove: (cells, tileNum, dir, moves) => updateStage1UI(cells, moves)
+    });
+
+    function stopStage1Auto() {
+      if (s1AutoTimer) { clearInterval(s1AutoTimer); s1AutoTimer = null; }
+    }
+
+    document.getElementById('s1ScrambleBtn').addEventListener('click', () => {
+      stopStage1Auto();
+      // Always start cleanly by parking tile 9, then do 18 animated random slides
+      const seq = [];
+      let sim = toy3D.cells.slice();
+      if (sim[9] === 0) {
+        seq.push(sim[8]);
+        sim[9] = sim[8]; sim[8] = 0;
+      }
+      let prevBlank = -1;
+      for (let i = 0; i < 16; i++) {
+        const b = sim.indexOf(0);
+        const nbs = ADJ9[b].filter(n => n !== prevBlank);
+        const pick = nbs[Math.floor(Math.random() * nbs.length)];
+        seq.push(sim[pick]);
+        prevBlank = b;
+        sim[b] = sim[pick]; sim[pick] = 0;
+      }
+      let step = 0;
+      s1AutoTimer = setInterval(() => {
+        if (step >= seq.length) {
+          stopStage1Auto();
+          toy3D.moves = 0;
+          updateStage1UI(toy3D.cells, 0);
+          return;
+        }
+        toy3D.slideTile(seq[step++], step % 2 === 0);
+      }, 95);
+    });
+
+    document.getElementById('s1DemoBtn').addEventListener('click', () => {
+      stopStage1Auto();
+      toy3D.setState([1, 2, 3, 4, 5, 6, 7, 8, 9, 0], true);
+      updateStage1UI(toy3D.cells, 0);
+      // Graceful choreography: park 9, dance around, then return home!
+      const choreography = [9, 6, 5, 8, 7, 4, 5, 6, 8, 7, 4, 5, 6, 8, 9];
+      // Wait: build an exact reversible loop so it cleanly returns to solved!
+      const half = [9, 6, 5, 8, 7, 4];
+      const fullLoop = half.concat([4, 7, 8, 5, 6, 9]);
+      let idx = 0;
+      s1AutoTimer = setInterval(() => {
+        if (idx >= fullLoop.length) { stopStage1Auto(); return; }
+        toy3D.slideTile(fullLoop[idx++]);
+      }, 360);
+    });
+
+    document.getElementById('s1ResetBtn').addEventListener('click', () => {
+      stopStage1Auto();
+      toy3D.setState([1, 2, 3, 4, 5, 6, 7, 8, 9, 0], true);
+      updateStage1UI(toy3D.cells, 0);
+    });
+
+    document.getElementById('s1CamResetBtn').addEventListener('click', () => toy3D.resetCamera());
+
+    const s1SoundBtn = document.getElementById('s1SoundBtn');
+    s1SoundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      s1SoundBtn.textContent = soundEnabled ? '🔊 音效开' : '🔇 音效关';
+    });
+
+    // =========================================================================
+    // 5. INITIALIZE STAGE 2 (Abstraction Morph & Perspective Flip)
+    // =========================================================================
+    const s2MorphSlider = document.getElementById('s2MorphSlider');
+    const s2MorphVal = document.getElementById('s2MorphVal');
+    const s2ModeBadge = document.getElementById('s2ModeBadge');
+    const s2Caption = document.getElementById('s2Caption');
+    const s2PermCells = document.getElementById('s2PermCells');
+    const s2TrailChips = document.getElementById('s2TrailChips');
+    const s2TrailCount = document.getElementById('s2TrailCount');
+    const s2UndoBtn = document.getElementById('s2UndoBtn');
+
+    let s2History = [{ cells: [1, 2, 3, 4, 5, 6, 7, 8, 0, 9], dir: '起点' }];
+
+    const abs3D = new CowPuzzle3D(document.getElementById('stage2Canvas'), {
+      initialCells: [1, 2, 3, 4, 5, 6, 7, 8, 0, 9],
+      onMove: (cells, tileNum, dir) => {
+        s2History.push({ cells: cells.slice(), dir });
+        renderStage2Info();
+      }
+    });
+
+    function renderStage2Info() {
+      const cells = abs3D.cells;
+      // Permutation array
+      s2PermCells.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const span = document.createElement('span');
+        span.className = 'perm-cell' + (cells[i] === 0 ? ' blank' : '');
+        span.textContent = cells[i] === 0 ? '□' : cells[i];
+        s2PermCells.appendChild(span);
+      }
+      if (cells[9] !== 0) {
+        const p = document.createElement('span');
+        p.className = 'perm-cell parked';
+        p.title = '9号块停放在底部凹槽';
+        p.textContent = cells[9];
+        s2PermCells.appendChild(p);
+      }
+
+      // D-pad enable/disable
+      const blank = cells.indexOf(0);
+      const r = Math.floor(blank / 3), c = blank % 3;
+      document.getElementById('dpadUp').disabled = (blank !== 9 && r === 0);
+      document.getElementById('dpadDown').disabled = (blank === 9 || (r === 2 && !(blank === 8 && abs3D.morphTarget < 0.5)));
+      document.getElementById('dpadLeft').disabled = (blank === 9 || c === 0);
+      document.getElementById('dpadRight').disabled = (blank === 9 || c === 2);
+
+      // Trail chips
+      s2TrailChips.innerHTML = '';
+      s2History.forEach((item, idx) => {
+        if (idx > 0) {
+          const arr = document.createElement('span');
+          arr.className = 'trail-arrow';
+          arr.textContent = `⇄(${item.dir})`;
+          s2TrailChips.appendChild(arr);
+        }
+        const node = document.createElement('span');
+        node.className = 'trail-node' + (idx === s2History.length - 1 ? ' current' : '');
+        node.textContent = `S${idx}`;
+        node.title = item.cells.slice(0, 9).map(x => x === 0 ? '□' : x).join(',');
+        s2TrailChips.appendChild(node);
+      });
+      s2TrailChips.scrollLeft = s2TrailChips.scrollWidth;
+      s2TrailCount.textContent = `${s2History.length} 个状态`;
+      s2UndoBtn.disabled = s2History.length <= 1;
+    }
+
+    function applyStage2Step(step) {
+      document.querySelectorAll('#s2StepTabs .step-tab').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.step) === step);
+      });
+      if (step === 0) {
+        abs3D.setMorph(0);
+        abs3D.setBlankView(false);
+        s2MorphSlider.value = 0; s2MorphVal.textContent = '0%';
+        s2ModeBadge.textContent = '步骤 ① · 具象玩具（9号块已移入凹槽）';
+        s2Caption.textContent = '右下角 9 号块滑入凹槽后，3×3 棋盘内正式空出 1 个可移动空格';
+      } else if (step === 1) {
+        abs3D.setMorph(1);
+        abs3D.setBlankView(false);
+        s2MorphSlider.value = 100; s2MorphVal.textContent = '100%';
+        s2ModeBadge.textContent = '步骤 ② · 抽象编号（图案无关，本质是 1–8 的排列）';
+        s2Caption.textContent = '剥掉外壳与小牛浮雕：只剩 9 个位置与 9!/2 = 181,440 种可达排列';
+      } else if (step === 2) {
+        abs3D.setMorph(1);
+        abs3D.setBlankView(true);
+        s2MorphSlider.value = 100; s2MorphVal.textContent = '100%';
+        s2ModeBadge.textContent = '步骤 ③ · 视角反转（把移动滑块，看作移动蓝色空格光标）';
+        s2Caption.textContent = '试试用右侧方向键 ↑↓←→ 操控这个会走动的「空格主角」';
+      } else {
+        abs3D.setMorph(1);
+        abs3D.setBlankView(true);
+        s2MorphSlider.value = 100; s2MorphVal.textContent = '100%';
+        s2ModeBadge.textContent = '步骤 ④ · 双向可逆（任意滑动反着走一步都能回到原状态）';
+        s2Caption.textContent = '每走一步产生新编号 Sₖ，点「反向移回上一步」体会无向图对称性';
+        if (s2History.length === 1) {
+          setTimeout(() => abs3D.moveBlankDir('left'), 120);
+          setTimeout(() => abs3D.moveBlankDir('up'), 420);
+          setTimeout(() => abs3D.moveBlankDir('left'), 720);
+        }
+      }
+      renderStage2Info();
+    }
+
+    document.querySelectorAll('#s2StepTabs .step-tab').forEach(btn => {
+      btn.addEventListener('click', () => applyStage2Step(Number(btn.dataset.step)));
+    });
+
+    s2MorphSlider.addEventListener('input', () => {
+      const v = Number(s2MorphSlider.value);
+      s2MorphVal.textContent = `${v}%`;
+      abs3D.setMorph(v / 100);
+      renderStage2Info();
+    });
+
+    document.getElementById('dpadUp').addEventListener('click', () => abs3D.moveBlankDir('up'));
+    document.getElementById('dpadDown').addEventListener('click', () => abs3D.moveBlankDir('down'));
+    document.getElementById('dpadLeft').addEventListener('click', () => abs3D.moveBlankDir('left'));
+    document.getElementById('dpadRight').addEventListener('click', () => abs3D.moveBlankDir('right'));
+
+    s2UndoBtn.addEventListener('click', () => {
+      if (s2History.length <= 1) return;
+      s2History.pop();
+      const prev = s2History[s2History.length - 1];
+      abs3D.setState(prev.cells);
+      playSlideSound(0.84);
+      renderStage2Info();
+    });
+
+    document.getElementById('s2ScrambleBtn').addEventListener('click', () => {
+      const dirs = ['up', 'left', 'down', 'right'];
+      let count = 0;
+      const iv = setInterval(() => {
+        if (count >= 4) { clearInterval(iv); return; }
+        const shuffled = dirs.slice().sort(() => Math.random() - 0.5);
+        for (const d of shuffled) {
+          if (abs3D.moveBlankDir(d)) { count++; break; }
+        }
+      }, 260);
+    });
+
+    document.getElementById('s2ResetBtn').addEventListener('click', () => {
+      s2History = [{ cells: [1, 2, 3, 4, 5, 6, 7, 8, 0, 9], dir: '起点' }];
+      abs3D.setState([1, 2, 3, 4, 5, 6, 7, 8, 0, 9], true);
+      renderStage2Info();
+    });
+
+    renderStage2Info();
+
+    // =========================================================================
+    // 6. STAGE 3: STATE-SPACE MAZE EXPANSION & BFS/A* SOLVER
+    // =========================================================================
+    const mazeCanvas = document.getElementById('mazeCanvas');
+    const mazeCtx = mazeCanvas.getContext('2d');
+    const mazeWrap = document.getElementById('mazeCanvasWrap');
+    const mazeMiniBoard = document.getElementById('mazeMiniBoard');
+    const mazeNodeId = document.getElementById('mazeNodeId');
+    const mazePathMoves = document.getElementById('mazePathMoves');
+    const mazeNarration = document.getElementById('mazeNarration');
+    const mazeInfoBadge = document.getElementById('mazeInfoBadge');
+    const cycleBanner = document.getElementById('cycleBanner');
+    const mStatsLine = document.getElementById('mStatsLine');
+    const mDepthNext = document.getElementById('mDepthNext');
+    const mSolveStats = document.getElementById('mSolveStats');
+
+    const GOAL9 = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+    const GOAL_KEY = GOAL9.join('');
+    // 5-move scrambled start state (exact shortest distance = 5 to GOAL9)
+    const START9 = [2, 0, 3, 1, 4, 6, 7, 5, 8];
+    const START_KEY = START9.join('');
+
+    let mazeMode = 'expand'; // 'expand' | 'solve'
+    let fogMode = false;
+    let expandMaxDepth = 0;
+    let autoExpandTimer = null;
+    let solveAnimTimer = null;
+    let solvePlaybackTimer = null;
+
+    // Graph data structures
+    let gNodes = new Map(); // key -> { key, arr, depth, id, x, y, tx, ty, vx, vy, parentKey, parentDir, discovered }
+    let gEdges = [];        // { a, b, dir, isPath }
+    let gEdgeSet = new Set();
+    let selectedKey = START_KEY;
+    let hoveredKey = null;
+    let solveStartKey = null;
+    let solveResult = null;
+    let solveRevealCount = 0;
+    let solvePathEdgeSet = new Set();
+    let solvePathNodeSet = new Set();
+    let solveActiveKey = null;
+
+    // Smooth camera pan/zoom & dynamic board scaling for maze canvas
+    // (mCamX, mCamY) = world coordinate currently centered on screen
+    let mCamX = 0, mCamY = 0, mTargetCamX = 0, mTargetCamY = 0;
+    let mZoom = 1.0, mTargetZoom = 1.0;
+    let curBoardSize = 104, targetBoardSize = 104;
+
+    const mazeCallout = mazeWrap.querySelector('.maze-callout');
+    const mazeLegend = mazeWrap.querySelector('.maze-legend');
+    let mazeOverview = true;
+
+    function showMazeOverview() {
+      mazeOverview = true;
+      mCamX = mTargetCamX = 0;
+      mCamY = mTargetCamY = 0;
+    }
+
+    // Fit both the current positions and the destination ring around S₀.
+    function fitMazeOverview(width, height) {
+      let extentX = 0, extentY = 0, liveX = 0, liveY = 0;
+      for (const node of gNodes.values()) {
+        if (fogMode && !node.discovered) continue;
+        liveX = Math.max(liveX, Math.abs(node.x));
+        liveY = Math.max(liveY, Math.abs(node.y));
+        extentX = Math.max(extentX, liveX, Math.abs(node.tx ?? node.x));
+        extentY = Math.max(extentY, liveY, Math.abs(node.ty ?? node.y));
+      }
+      const inset = Math.max(mazeCallout.offsetTop + mazeCallout.offsetHeight,
+        height - mazeLegend.offsetTop);
+      const halfBoard = Math.max(curBoardSize, fogMode ? 78 : 104) / 2;
+      const fit = (x, y) => Math.max(0.01, Math.min(1,
+        (width / 2 - 8) / (x + halfBoard + 8),
+        (height / 2 - inset - 6) / (y + halfBoard + 30)));
+      // Keep moving nodes in view while easing toward the next ring.
+      mTargetZoom = fit(extentX, extentY);
+      mZoom = Math.min(mZoom + (mTargetZoom - mZoom) * 0.16, fit(liveX, liveY));
+    }
+
+    function centerCameraOn(key) {
+      if (autoExpandTimer) return;
+      mazeOverview = false;
+      const n = gNodes.get(key);
+      if (!n) return;
+      mTargetCamX = n.x;
+      mTargetCamY = n.y;
+    }
+
+    function findNonOverlappingPos(parentNode, dir, ignoreKey = null) {
+      const dirAngles = { '→': 0, '↓': Math.PI / 2, '←': Math.PI, '↑': -Math.PI / 2 };
+      const baseAng = (dir in dirAngles) ? dirAngles[dir] : Math.atan2(parentNode.y, parentNode.x);
+      const step = 148;
+      const minGap = 118;
+
+      const isFree = (cx, cy) => {
+        for (const other of gNodes.values()) {
+          if (other.key === ignoreKey) continue;
+          if (fogMode && !other.discovered) continue;
+          if (Math.hypot(other.x - cx, other.y - cy) < minGap) return false;
+        }
+        return true;
+      };
+
+      const radii = [step, step * 1.38, step * 1.78, step * 2.25, step * 2.75];
+      const angleOffsets = [0, 0.42, -0.42, 0.85, -0.85, 1.3, -1.3, 1.75, -1.75, 2.2, -2.2, 2.65, -2.65, Math.PI];
+      for (const r of radii) {
+        for (const off of angleOffsets) {
+          const a = baseAng + off;
+          const cx = parentNode.x + Math.cos(a) * r;
+          const cy = parentNode.y + Math.sin(a) * r;
+          if (isFree(cx, cy)) return { x: cx, y: cy, angle: a };
+        }
+      }
+      return {
+        x: parentNode.x + Math.cos(baseAng) * step * 2.8,
+        y: parentNode.y + Math.sin(baseAng) * step * 2.8,
+        angle: baseAng
+      };
+    }
+
+    function resizeMazeCanvas() {
+      const rect = mazeWrap.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      mazeCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      mazeCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      mazeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    new ResizeObserver(() => requestAnimationFrame(resizeMazeCanvas)).observe(mazeWrap);
+    resizeMazeCanvas();
+
+    function resetExpandGraph() {
+      if (autoExpandTimer) { clearInterval(autoExpandTimer); autoExpandTimer = null; }
+      gNodes = new Map();
+      gEdges = [];
+      gEdgeSet = new Set();
+      expandMaxDepth = 0;
+      selectedKey = START_KEY;
+      solvePathEdgeSet = new Set();
+      solvePathNodeSet = new Set();
+      cycleBanner.classList.remove('show');
+      mazeOverview = !fogMode;
+      mTargetZoom = fogMode ? 0.94 : 1.0;
+      mZoom = mTargetZoom;
+      mCamX = 0; mCamY = 0; mTargetCamX = 0; mTargetCamY = 0;
+      targetBoardSize = fogMode ? 72 : 108;
+      curBoardSize = targetBoardSize;
+
+      gNodes.set(START_KEY, {
+        key: START_KEY,
+        arr: START9.slice(),
+        depth: 0,
+        id: 0,
+        x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0,
+        angle: 0,
+        parentKey: null,
+        parentDir: '',
+        discovered: true,
+        pinned: fogMode
+      });
+      updateExpandStats();
+      renderMazeMiniBoard(START9);
+      updateSelectedInfo(START_KEY);
+    }
+
+    function expandOneLayer(automatic = false) {
+      // In Fog Mode: expand 1 step outward from the current (or newest frontier) discovered room
+      // with stable, non-overlapping placement and auto-center on the newest room!
+      if (fogMode) {
+        let anchor = gNodes.get(selectedKey);
+        const hasUndiscoveredNeighbor = (node) => {
+          if (!node) return false;
+          const b = node.arr.indexOf(0);
+          return ADJ9[b].some(nb => {
+            const nxt = node.arr.slice();
+            nxt[b] = nxt[nb]; nxt[nb] = 0;
+            const k = nxt.join('');
+            return !gNodes.has(k) || !gNodes.get(k).discovered;
+          });
+        };
+        if (!hasUndiscoveredNeighbor(anchor)) {
+          const candidates = Array.from(gNodes.values()).filter(n => n.discovered && hasUndiscoveredNeighbor(n));
+          if (!candidates.length) return false;
+          anchor = candidates[candidates.length - 1];
+        }
+        anchor.pinned = true;
+        anchor.tx = anchor.x;
+        anchor.ty = anchor.y;
+
+        const blank = anchor.arr.indexOf(0);
+        const nbs = ADJ9[blank];
+        let newestKey = null;
+        let goalJustFound = false;
+
+        nbs.forEach((nb) => {
+          const next = anchor.arr.slice();
+          next[blank] = next[nb];
+          next[nb] = 0;
+          const nk = next.join('');
+          const dir = moveDirectionLabel(blank, nb);
+          const ek = anchor.key < nk ? `${anchor.key}|${nk}` : `${nk}|${anchor.key}`;
+
+          if (!gNodes.has(nk)) {
+            const pos = findNonOverlappingPos(anchor, dir);
+            const node = {
+              key: nk,
+              arr: next,
+              depth: anchor.depth + 1,
+              id: gNodes.size,
+              x: pos.x, y: pos.y, tx: pos.x, ty: pos.y, vx: 0, vy: 0,
+              angle: pos.angle,
+              parentKey: anchor.key,
+              parentDir: dir,
+              discovered: true,
+              pinned: true
+            };
+            gNodes.set(nk, node);
+            newestKey = nk;
+            if (nk === GOAL_KEY) goalJustFound = true;
+          } else {
+            const existing = gNodes.get(nk);
+            if (!existing.discovered) {
+              const pos = findNonOverlappingPos(anchor, dir, nk);
+              existing.x = pos.x; existing.y = pos.y;
+              existing.tx = pos.x; existing.ty = pos.y;
+              existing.vx = 0; existing.vy = 0;
+              existing.angle = pos.angle;
+              existing.parentKey = anchor.key;
+              existing.parentDir = dir;
+              existing.depth = anchor.depth + 1;
+              existing.discovered = true;
+              existing.pinned = true;
+              newestKey = nk;
+              if (nk === GOAL_KEY) goalJustFound = true;
+            }
+          }
+          if (!gEdgeSet.has(ek)) {
+            gEdgeSet.add(ek);
+            gEdges.push({ a: anchor.key, b: nk, dir, isPath: false });
+          }
+        });
+
+        expandMaxDepth = Math.max(expandMaxDepth, ...Array.from(gNodes.values()).filter(n => n.discovered).map(n => n.depth));
+        targetBoardSize = 72;
+        mTargetZoom = 0.92;
+
+        const focusKey = goalJustFound ? GOAL_KEY : (newestKey || anchor.key);
+        if (gNodes.has(GOAL_KEY) && gNodes.get(GOAL_KEY).discovered) {
+          const goalPath = getPathToRoot(GOAL_KEY);
+          solvePathEdgeSet = goalPath.edges;
+          solvePathNodeSet = goalPath.nodes;
+          playWinChime();
+        } else {
+          playSlideSound(0.95);
+        }
+        updateSelectedInfo(focusKey);
+        if (automatic) showMazeOverview();
+        else centerCameraOn(focusKey);
+        updateExpandStats();
+        return true;
+      }
+
+      if (expandMaxDepth >= 5) return false;
+      const targetDepth = expandMaxDepth + 1;
+      const frontier = Array.from(gNodes.values()).filter(n => n.depth === expandMaxDepth);
+      const ringRadii = [0, 142, 232, 326, 422, 520];
+      const ringRadius = ringRadii[targetDepth];
+
+      frontier.forEach((parentNode) => {
+        const blank = parentNode.arr.indexOf(0);
+        const nbs = ADJ9[blank];
+        nbs.forEach((nb, localIdx) => {
+          const next = parentNode.arr.slice();
+          next[blank] = next[nb];
+          next[nb] = 0;
+          const nk = next.join('');
+          const dir = moveDirectionLabel(blank, nb);
+          const ek = parentNode.key < nk ? `${parentNode.key}|${nk}` : `${nk}|${parentNode.key}`;
+
+          if (!gNodes.has(nk)) {
+            const id = gNodes.size;
+            const spread = targetDepth === 1 ? (Math.PI * 2 / 3) : (Math.PI * 1.05) / Math.pow(1.65, targetDepth - 1);
+            const baseAng = targetDepth === 1 ? (-Math.PI * 0.8 + localIdx * (Math.PI * 2 / 3)) : parentNode.angle;
+            const offset = targetDepth === 1 ? 0 : (localIdx - (nbs.length - 1) / 2) * spread;
+            const ang = baseAng + offset;
+            const node = {
+              key: nk,
+              arr: next,
+              depth: targetDepth,
+              id,
+              x: parentNode.x + Math.cos(ang) * 44,
+              y: parentNode.y + Math.sin(ang) * 44,
+              vx: 0, vy: 0,
+              angle: ang,
+              parentKey: parentNode.key,
+              parentDir: dir,
+              discovered: true,
+              pinned: false
+            };
+            gNodes.set(nk, node);
+            if (!gEdgeSet.has(ek)) {
+              gEdgeSet.add(ek);
+              gEdges.push({ a: parentNode.key, b: nk, dir, isPath: false });
+            }
+          } else if (!gEdgeSet.has(ek)) {
+            gEdgeSet.add(ek);
+            gEdges.push({ a: parentNode.key, b: nk, dir, isPath: false });
+          }
+        });
+      });
+
+      // Evenly distribute angular order per ring for crisp radial symmetry
+      const ring = Array.from(gNodes.values()).filter(n => n.depth === targetDepth);
+      ring.sort((a, b) => a.angle - b.angle);
+      ring.forEach((n, i) => {
+        const a = (i / ring.length) * Math.PI * 2 - Math.PI * 0.78;
+        n.angle = a;
+        n.tx = Math.cos(a) * ringRadius;
+        n.ty = Math.sin(a) * ringRadius;
+      });
+
+      expandMaxDepth = targetDepth;
+      showMazeOverview();
+      targetBoardSize = [108, 72, 48, 34, 24, 18][expandMaxDepth];
+
+      if (gNodes.has(GOAL_KEY)) {
+        const goalPath = getPathToRoot(GOAL_KEY);
+        solvePathEdgeSet = goalPath.edges;
+        solvePathNodeSet = goalPath.nodes;
+        updateSelectedInfo(GOAL_KEY);
+        playWinChime();
+      } else {
+        // Pick the newest state on this layer closest to GOAL9 (by Manhattan distance) for the detail panel.
+        const distToGoal = (a) => {
+          let s = 0;
+          for (let i = 0; i < 9; i++) {
+            const v = a[i];
+            if (v !== 0) s += Math.abs(Math.floor(i / 3) - Math.floor((v - 1) / 3)) + Math.abs((i % 3) - ((v - 1) % 3));
+          }
+          return s;
+        };
+        const focusNode = ring.reduce((best, n) => {
+          const score = distToGoal(n.arr);
+          return (!best || score < best.score) ? { node: n, score } : best;
+        }, null)?.node;
+        if (focusNode) updateSelectedInfo(focusNode.key);
+        playSlideSound(0.85 + expandMaxDepth * 0.08);
+      }
+
+      updateExpandStats();
+      return true;
+    }
+
+    function updateExpandStats() {
+      const visibleCount = fogMode
+        ? Array.from(gNodes.values()).filter(n => n.discovered).length
+        : gNodes.size;
+      const foundGoal = gNodes.has(GOAL_KEY) && (!fogMode || gNodes.get(GOAL_KEY).discovered);
+      mStatsLine.textContent = fogMode
+        ? `迷雾探索 · 已点亮房间: ${visibleCount} · 通道: ${gEdges.filter(e => gNodes.get(e.a)?.discovered && gNodes.get(e.b)?.discovered).length}`
+        : `深度: ${expandMaxDepth} 层 · 已展开状态: ${gNodes.size} · 通道: ${gEdges.length}`;
+      const mExpandBtn = document.getElementById('mExpandOne');
+      mExpandBtn.disabled = !fogMode && expandMaxDepth >= 5;
+      mExpandBtn.innerHTML = fogMode
+        ? '＋ 探索周围房间'
+        : `＋ 展开下一层 (<span id="mDepthNext">${Math.min(5, expandMaxDepth + 1)}</span> 步)`;
+
+      if (foundGoal) {
+        cycleBanner.classList.add('show');
+        mazeNarration.innerHTML = `🏁 <strong>找到复原终点 [1..8, □]！</strong><br/>已展开 <strong>${visibleCount}</strong> 个迷宫房间，金色路线就是从<strong>打乱起点 S₀</strong> 走到<strong>复原终点</strong>的最短通路！`;
+      } else if (fogMode) {
+        mazeNarration.innerHTML = `🌫️ <strong>《仙剑98》迷雾探索中（已点亮 ${visibleCount} 个房间）</strong><br/>镜头会自动居中跟踪你走到的最新状态，且已画出的房间位置保持稳定不重叠。点右侧滑块、点「展开下一层」或拖动地图自由探索！`;
+      } else if (expandMaxDepth === 0) {
+        mazeNarration.innerHTML = `中央是<strong>打乱后的起点棋盘 S₀</strong>（每个数字都清晰可见）。每向外展开一层，空格向合法方向滑一步，视野逐渐拉远变成迷宫。<br /><br />点击「展开下一层」一路推进到第 <strong>5 层</strong>，找到绿色的<strong>复原终点</strong>！`;
+      } else {
+        mazeNarration.innerHTML = `已向外展开到第 <strong>${expandMaxDepth} 层</strong>（共 <strong>${gNodes.size}</strong> 个状态），视野随着分支增多逐渐拉远。<br /><br />点击任意节点可查看对应棋盘；继续点「展开下一层」寻找<strong>复原终点</strong>！`;
+      }
+    }
+
+    function getPathToRoot(key) {
+      const edges = new Set();
+      const nodes = new Set([key]);
+      const dirs = [];
+      let cur = gNodes.get(key);
+      while (cur && cur.parentKey) {
+        const ek = cur.key < cur.parentKey ? `${cur.key}|${cur.parentKey}` : `${cur.parentKey}|${cur.key}`;
+        edges.add(ek);
+        nodes.add(cur.parentKey);
+        dirs.push(cur.parentDir);
+        cur = gNodes.get(cur.parentKey);
+      }
+      dirs.reverse();
+      return { edges, nodes, dirs };
+    }
+
+    function updateSelectedInfo(key) {
+      const node = gNodes.get(key);
+      if (!node) return;
+      selectedKey = key;
+      renderMazeMiniBoard(node.arr);
+      const role = key === GOAL_KEY ? '🏁 复原终点' : key === START_KEY ? '打乱起点 S₀' : `S${node.id}`;
+      mazeNodeId.textContent = `${role} · 深度 ${node.depth} 步`;
+      const { dirs } = getPathToRoot(key);
+      mazePathMoves.textContent = dirs.length
+        ? `从起点走法：${dirs.join(' ')}`
+        : `起点状态 [${node.arr.map(v => v === 0 ? '□' : v).join(',')}]`;
+    }
+
+    function renderMazeMiniBoard(arr) {
+      mazeMiniBoard.innerHTML = '';
+      const blank = arr.indexOf(0);
+      arr.forEach((v, idx) => {
+        const div = document.createElement('div');
+        const movable = v !== 0 && ADJ9[blank].includes(idx);
+        div.className = 'mini-tile' + (v === 0 ? ' blank' : '') + (movable ? ' movable' : '');
+        div.textContent = v === 0 ? '空' : v;
+        if (movable && mazeMode === 'expand') {
+          div.addEventListener('click', () => {
+            const next = arr.slice();
+            next[blank] = v;
+            next[idx] = 0;
+            const nk = next.join('');
+            const dir = moveDirectionLabel(blank, idx);
+            const cur = gNodes.get(selectedKey);
+            if (!gNodes.has(nk)) {
+              // Place new room deterministically along move direction without overlapping any existing room!
+              cur.pinned = true;
+              cur.tx = cur.x; cur.ty = cur.y;
+              const pos = findNonOverlappingPos(cur, dir);
+              const newNode = {
+                key: nk,
+                arr: next,
+                depth: cur.depth + 1,
+                id: gNodes.size,
+                x: pos.x, y: pos.y,
+                tx: pos.x, ty: pos.y,
+                vx: 0, vy: 0,
+                angle: pos.angle,
+                parentKey: cur.key,
+                parentDir: dir,
+                discovered: true,
+                pinned: true
+              };
+              gNodes.set(nk, newNode);
+              const ek = cur.key < nk ? `${cur.key}|${nk}` : `${nk}|${cur.key}`;
+              if (!gEdgeSet.has(ek)) {
+                gEdgeSet.add(ek);
+                gEdges.push({ a: cur.key, b: nk, dir, isPath: false });
+              }
+            } else {
+              const targetNode = gNodes.get(nk);
+              if (!targetNode.discovered) {
+                const pos = findNonOverlappingPos(cur, dir, nk);
+                targetNode.x = pos.x; targetNode.y = pos.y;
+                targetNode.tx = pos.x; targetNode.ty = pos.y;
+                targetNode.vx = 0; targetNode.vy = 0;
+                targetNode.angle = pos.angle;
+                targetNode.parentKey = cur.key;
+                targetNode.parentDir = dir;
+                targetNode.depth = cur.depth + 1;
+                targetNode.discovered = true;
+                targetNode.pinned = true;
+              }
+              const ek = selectedKey < nk ? `${selectedKey}|${nk}` : `${nk}|${selectedKey}`;
+              if (!gEdgeSet.has(ek)) {
+                gEdgeSet.add(ek);
+                gEdges.push({ a: selectedKey, b: nk, dir, isPath: false });
+              }
+            }
+            if (fogMode || gNodes.size > 1) {
+              targetBoardSize = fogMode ? 72 : Math.min(targetBoardSize, 72);
+              if (fogMode) mTargetZoom = 0.92;
+            }
+            if (nk === GOAL_KEY) {
+              const goalPath = getPathToRoot(GOAL_KEY);
+              solvePathEdgeSet = goalPath.edges;
+              solvePathNodeSet = goalPath.nodes;
+              playWinChime();
+            } else {
+              playSlideSound();
+            }
+            updateSelectedInfo(nk);
+            centerCameraOn(nk);
+            updateExpandStats();
+          });
+        }
+        mazeMiniBoard.appendChild(div);
+      });
+    }
+
+    // ---- Mode B: Computer BFS / A* Pathfinding in Maze ----
+    function setupSolveScramble(steps) {
+      if (solveAnimTimer) { clearInterval(solveAnimTimer); solveAnimTimer = null; }
+      if (solvePlaybackTimer) { clearInterval(solvePlaybackTimer); solvePlaybackTimer = null; }
+      cycleBanner.classList.remove('show');
+
+      let arr = GOAL9.slice();
+      let prevBlank = -1;
+      for (let i = 0; i < steps; i++) {
+        const b = arr.indexOf(0);
+        const nbs = ADJ9[b].filter(n => n !== prevBlank);
+        const pick = nbs[Math.floor(Math.random() * nbs.length)];
+        prevBlank = b;
+        arr[b] = arr[pick];
+        arr[pick] = 0;
+      }
+
+      solveStartKey = arr.join('');
+      solveResult = null;
+      solveRevealCount = 0;
+      solvePathEdgeSet = new Set();
+      solvePathNodeSet = new Set();
+      solveActiveKey = solveStartKey;
+
+      gNodes = new Map();
+      gEdges = [];
+      gEdgeSet = new Set();
+      gNodes.set(solveStartKey, {
+        key: solveStartKey, arr: arr.slice(), depth: 0, id: 0,
+        x: -160, y: 0, tx: -160, ty: 0, vx: 0, vy: 0, discovered: true
+      });
+      gNodes.set(GOAL_KEY, {
+        key: GOAL_KEY, arr: GOAL9.slice(), depth: steps, id: 999,
+        x: 160, y: 0, tx: 160, ty: 0, vx: 0, vy: 0, discovered: true
+      });
+
+      selectedKey = solveStartKey;
+      renderMazeMiniBoard(arr);
+      mazeNodeId.textContent = `打乱起点 · 约 ${steps} 步`;
+      mazePathMoves.textContent = `起点 [${arr.map(v => v === 0 ? '□' : v).join(',')}] → 终点 [1..8,□]`;
+      mSolveStats.textContent = `已生成 ${steps} 步打乱题 · 点击「搜索最短路径」`;
+      document.getElementById('mSolvePlay').disabled = true;
+      mazeNarration.innerHTML = `左侧蓝点是<strong>打乱后的起点</strong>，右侧绿点是<strong>复原终点</strong>。<br/><br/>点击「BFS/A* 搜索最短路径」，看计算机如何在<strong>不到 1 毫秒</strong>内把迷宫通路找出来！`;
+    }
+
+    function runMazeSolver() {
+      if (!solveStartKey) setupSolveScramble(10);
+      if (solveAnimTimer) { clearInterval(solveAnimTimer); solveAnimTimer = null; }
+      if (solvePlaybackTimer) { clearInterval(solvePlaybackTimer); solvePlaybackTimer = null; }
+
+      const startArr = gNodes.get(solveStartKey).arr.slice();
+      const res = solveAStar8(startArr, GOAL9);
+      solveResult = res;
+
+      // Build visual graph of explored nodes + shortest path
+      gNodes = new Map();
+      gEdges = [];
+      gEdgeSet = new Set();
+      solvePathEdgeSet = new Set();
+      solvePathNodeSet = new Set(res.path.map(a => a.join('')));
+
+      const pathLen = res.path.length - 1;
+      // Place shortest path gracefully from left (-190) to right (+190)
+      res.path.forEach((arr, idx) => {
+        const k = arr.join('');
+        const t = pathLen > 0 ? idx / pathLen : 0;
+        const x = -195 + t * 390;
+        const y = Math.sin(t * Math.PI) * -28;
+        gNodes.set(k, {
+          key: k, arr, depth: idx, id: idx,
+          x, y, tx: x, ty: y, vx: 0, vy: 0, discovered: true, onPath: true
+        });
+        if (idx > 0) {
+          const pk = res.path[idx - 1].join('');
+          const ek = pk < k ? `${pk}|${k}` : `${k}|${pk}`;
+          gEdgeSet.add(ek);
+          solvePathEdgeSet.add(ek);
+          gEdges.push({ a: pk, b: k, dir: res.moves[idx - 1], isCycle: false, isPath: true });
+        }
+      });
+
+      // Add explored side-branches (capped cleanly for visual beauty)
+      let added = 0;
+      for (const [u, v, dir] of res.treeEdges) {
+        if (added > 115) break;
+        const ek = u < v ? `${u}|${v}` : `${v}|${u}`;
+        if (!gNodes.has(u)) continue;
+        if (!gNodes.has(v)) {
+          const pu = gNodes.get(u);
+          const ang = (Math.random() > 0.5 ? 1 : -1) * (0.55 + Math.random() * 1.15);
+          const dist = 36 + Math.random() * 44;
+          const nx = Math.max(-250, Math.min(250, pu.x + Math.cos(ang) * dist));
+          const ny = Math.max(-195, Math.min(195, pu.y + Math.sin(ang) * dist));
+          gNodes.set(v, {
+            key: v, arr: res.stateMap.get(v), depth: pu.depth + 1, id: gNodes.size,
+            x: pu.x, y: pu.y, tx: nx, ty: ny, vx: 0, vy: 0, discovered: true, onPath: false
+          });
+          added++;
+        }
+        if (!gEdgeSet.has(ek)) {
+          gEdgeSet.add(ek);
+          gEdges.push({ a: u, b: v, dir, isCycle: false, isPath: solvePathEdgeSet.has(ek) });
+        }
+      }
+
+      mTargetZoom = 1.0; mZoom = 1.0; mCamX = 0; mCamY = 0; mTargetCamX = 0; mTargetCamY = 0;
+      targetBoardSize = 24; curBoardSize = 24;
+      mSolveStats.textContent = `⚡ 耗时 ${res.ms.toFixed(2)} ms · 探索 ${res.explored} 个状态 · 最短仅需 ${res.moves.length} 步`;
+      mazeNodeId.textContent = `最短路径：${res.moves.length} 步`;
+      mazePathMoves.textContent = `解法序列：${res.moves.join(' ')}`;
+      mazeNarration.innerHTML = `计算机仅用 <strong>${res.ms.toFixed(2)} 毫秒</strong>（远不到 1 秒！），探索了 <strong>${res.explored}</strong> 个状态房间，就锁定了金色<strong>最短路径（${res.moves.length} 步）</strong>。<br/><br/>点击「沿最短路径自动复原」，看棋盘沿着这条金线一步步走回终点！`;
+      document.getElementById('mSolvePlay').disabled = false;
+      playWinChime();
+    }
+
+    function playSolveWalk() {
+      if (!solveResult) return;
+      if (solvePlaybackTimer) { clearInterval(solvePlaybackTimer); solvePlaybackTimer = null; }
+      let step = 0;
+      solveActiveKey = solveResult.path[0].join('');
+      renderMazeMiniBoard(solveResult.path[0]);
+      solvePlaybackTimer = setInterval(() => {
+        step++;
+        if (step >= solveResult.path.length) {
+          clearInterval(solvePlaybackTimer);
+          solvePlaybackTimer = null;
+          playWinChime();
+          return;
+        }
+        const arr = solveResult.path[step];
+        solveActiveKey = arr.join('');
+        selectedKey = solveActiveKey;
+        renderMazeMiniBoard(arr);
+        mazeNodeId.textContent = `复原进度：第 ${step} / ${solveResult.moves.length} 步`;
+        playSlideSound(0.95 + (step / solveResult.path.length) * 0.3);
+      }, 360);
+    }
+
+    // ---- Physics & Rendering Loop for Stage 3 Maze Canvas ----
+    function stepMazePhysics() {
+      // In Fog Mode, all discovered rooms are pinned so relative geometry stays 100% stable and never jitters or overlaps!
+      if (fogMode && mazeMode === 'expand') return;
+      const nodes = Array.from(gNodes.values());
+      // Gentle spring toward target radial positions + soft repulsion
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        if (a.pinned || (a.depth === 0 && mazeMode === 'expand')) {
+          a.vx = 0; a.vy = 0;
+          if (a.depth === 0 && mazeMode === 'expand') { a.x = 0; a.y = 0; }
+          continue;
+        }
+        if (a.tx !== undefined) {
+          a.vx += (a.tx - a.x) * 0.06;
+          a.vy += (a.ty - a.y) * 0.06;
+        }
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const d2 = dx * dx + dy * dy + 0.01;
+          const minD = mazeMode === 'solve' ? 28 : Math.max(36, Math.min(96, curBoardSize + 20));
+          if (d2 < minD * minD) {
+            const d = Math.sqrt(d2);
+            const push = (minD - d) * 0.08 / d;
+            if (!a.onPath && !a.pinned) { a.vx -= dx * push; a.vy -= dy * push; }
+            if (!b.onPath && !b.pinned) { b.vx += dx * push; b.vy += dy * push; }
+          }
+        }
+      }
+      for (const n of nodes) {
+        if (n.pinned) continue;
+        n.vx *= 0.80; n.vy *= 0.80;
+        n.x += n.vx; n.y += n.vy;
+      }
+    }
+
+    function drawMiniGlyph(ctx, arr, cx, cy, size, accentBorder = null) {
+      const cell = size / 3;
+      const x0 = cx - size / 2;
+      const y0 = cy - size / 2;
+      const pad = Math.max(2, size * 0.05);
+      // Outer board frame
+      ctx.fillStyle = '#0b1218';
+      ctx.beginPath();
+      ctx.roundRect(x0 - pad, y0 - pad, size + pad * 2, size + pad * 2, Math.max(3, size * 0.08));
+      ctx.fill();
+      if (accentBorder) {
+        ctx.strokeStyle = accentBorder;
+        ctx.lineWidth = Math.max(1.8, size * 0.032);
+        ctx.stroke();
+      }
+      const gap = Math.max(1, size * 0.025);
+      const showNums = (size * mZoom) >= 24;
+      const fontSize = Math.max(7, Math.floor(cell * 0.56));
+      if (showNums) {
+        ctx.font = `700 ${fontSize}px "JetBrains Mono", Menlo, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+      }
+      for (let i = 0; i < 9; i++) {
+        const r = Math.floor(i / 3), c = i % 3;
+        const v = arr[i];
+        const rx = x0 + c * cell + gap;
+        const ry = y0 + r * cell + gap;
+        const rw = cell - gap * 2;
+        ctx.fillStyle = v === 0 ? '#0ea5e9' : '#f8fafc';
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, rw, rw, Math.max(1.5, rw * 0.14));
+        ctx.fill();
+        if (showNums) {
+          ctx.fillStyle = v === 0 ? '#ffffff' : '#1b3a4b';
+          ctx.fillText(v === 0 ? '空' : String(v), rx + rw / 2, ry + rw / 2 + 0.5);
+        }
+      }
+    }
+
+    function renderMaze() {
+      stepMazePhysics();
+      mCamX += (mTargetCamX - mCamX) * 0.14;
+      mCamY += (mTargetCamY - mCamY) * 0.14;
+
+      curBoardSize += (targetBoardSize - curBoardSize) * 0.11;
+
+      const rect = mazeWrap.getBoundingClientRect();
+      const W = rect.width, H = rect.height;
+      if (mazeMode === 'expand' && mazeOverview) {
+        fitMazeOverview(W, H);
+      } else {
+        mZoom += (mTargetZoom - mZoom) * 0.11;
+      }
+      mazeCtx.clearRect(0, 0, W, H);
+
+      // Subtle architectural grid background (moves smoothly with camera pan!)
+      mazeCtx.save();
+      mazeCtx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+      mazeCtx.lineWidth = 1;
+      const gridStep = 36 * Math.max(0.5, mZoom);
+      const offX = ((W / 2 - mCamX * mZoom) % gridStep + gridStep) % gridStep;
+      const offY = ((H / 2 - mCamY * mZoom) % gridStep + gridStep) % gridStep;
+      for (let gx = offX; gx < W; gx += gridStep) {
+        mazeCtx.beginPath(); mazeCtx.moveTo(gx, 0); mazeCtx.lineTo(gx, H); mazeCtx.stroke();
+      }
+      for (let gy = offY; gy < H; gy += gridStep) {
+        mazeCtx.beginPath(); mazeCtx.moveTo(0, gy); mazeCtx.lineTo(W, gy); mazeCtx.stroke();
+      }
+      mazeCtx.restore();
+
+      mazeCtx.save();
+      mazeCtx.translate(W / 2, H / 2);
+      mazeCtx.scale(mZoom, mZoom);
+      mazeCtx.translate(-mCamX, -mCamY);
+
+      const selPath = mazeMode === 'expand' ? getPathToRoot(selectedKey) : { edges: solvePathEdgeSet, nodes: solvePathNodeSet };
+      const goalFoundInExpand = (mazeMode === 'expand' && gNodes.has(GOAL_KEY) && (!fogMode || gNodes.get(GOAL_KEY).discovered));
+
+      // 1. Draw Edges
+      for (const e of gEdges) {
+        const na = gNodes.get(e.a);
+        const nb = gNodes.get(e.b);
+        if (!na || !nb) continue;
+        if (fogMode && mazeMode === 'expand' && (!na.discovered || !nb.discovered)) continue;
+
+        const ek = e.a < e.b ? `${e.a}|${e.b}` : `${e.b}|${e.a}`;
+        const isGoalRoute = (mazeMode === 'solve' || goalFoundInExpand) && solvePathEdgeSet.has(ek);
+        const isHighlighted = selPath.edges.has(ek);
+
+        mazeCtx.beginPath();
+        mazeCtx.moveTo(na.x, na.y);
+        mazeCtx.lineTo(nb.x, nb.y);
+
+        if (e.isPath || isGoalRoute) {
+          mazeCtx.strokeStyle = '#f5b83d';
+          mazeCtx.lineWidth = 4.2 / Math.max(0.6, mZoom);
+        } else if (isHighlighted) {
+          mazeCtx.strokeStyle = '#38bdf8';
+          mazeCtx.lineWidth = 2.8 / Math.max(0.65, mZoom);
+        } else {
+          mazeCtx.strokeStyle = fogMode ? 'rgba(148, 163, 184, 0.5)' : 'rgba(148, 163, 184, 0.3)';
+          mazeCtx.lineWidth = fogMode ? 2.0 : 1.5;
+        }
+        mazeCtx.stroke();
+
+        // Draw move arrow label on low-depth, fog-mode, or highlighted edges
+        if ((fogMode || gNodes.size <= 14 || isHighlighted || isGoalRoute) && Math.hypot(nb.x - na.x, nb.y - na.y) > 48) {
+          const mx = (na.x + nb.x) / 2;
+          const my = (na.y + nb.y) / 2;
+          mazeCtx.fillStyle = '#0f1720';
+          mazeCtx.beginPath();
+          mazeCtx.arc(mx, my, 10 / Math.max(0.75, mZoom), 0, Math.PI * 2);
+          mazeCtx.fill();
+          mazeCtx.fillStyle = (e.isPath || isGoalRoute) ? '#fde68a' : '#bae6fd';
+          mazeCtx.font = `700 ${Math.round(12 / Math.max(0.75, mZoom))}px sans-serif`;
+          mazeCtx.textAlign = 'center';
+          mazeCtx.textBaseline = 'middle';
+          mazeCtx.fillText(e.dir, mx, my + 0.5);
+        }
+      }
+
+      // 2. Draw Nodes
+      const showAllBoards = fogMode || (mazeMode === 'expand' && expandMaxDepth <= 3) || gNodes.size <= 16;
+      for (const n of gNodes.values()) {
+        if (fogMode && mazeMode === 'expand' && !n.discovered) continue;
+
+        const isSel = n.key === selectedKey || n.key === solveActiveKey;
+        const isHov = n.key === hoveredKey;
+        const isStart = (mazeMode === 'expand' && n.key === START_KEY) || (mazeMode === 'solve' && n.key === solveStartKey);
+        const isGoal = n.key === GOAL_KEY;
+
+        if (showAllBoards || isStart || isGoal || isSel || isHov) {
+          let bSize = curBoardSize;
+          if (fogMode && mazeMode === 'expand') {
+            bSize = isSel ? 78 : 70;
+          } else if (mazeMode === 'solve') {
+            bSize = (isStart || isGoal || isSel || isHov) ? 46 : 20;
+          } else if (isStart || isGoal) {
+            bSize = Math.max(curBoardSize, 52 / Math.max(0.5, mZoom));
+          } else if (isSel || isHov) {
+            bSize = Math.max(curBoardSize, 46 / Math.max(0.5, mZoom));
+          }
+
+          if (fogMode && isSel) {
+            mazeCtx.save();
+            mazeCtx.beginPath();
+            mazeCtx.arc(n.x, n.y, bSize * 0.85, 0, Math.PI * 2);
+            mazeCtx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+            mazeCtx.fill();
+            mazeCtx.restore();
+          }
+
+          const borderCol = isGoal ? '#10b981' : isStart ? '#f97316' : (isSel || isHov) ? '#38bdf8' : '#64748b';
+          drawMiniGlyph(mazeCtx, n.arr, n.x, n.y, bSize, borderCol);
+
+          // Clear label pills for Start and Goal
+          if (isStart || isGoal) {
+            const label = isGoal ? '🏁 复原终点' : '打乱起点 S₀';
+            const fontSz = Math.round(11 / Math.max(0.65, mZoom));
+            mazeCtx.font = `700 ${fontSz}px sans-serif`;
+            const tw = mazeCtx.measureText(label).width + fontSz * 1.2;
+            const th = fontSz * 1.6;
+            const ly = n.y + bSize / 2 + th * 0.72;
+            mazeCtx.fillStyle = isGoal ? '#10b981' : '#f97316';
+            mazeCtx.beginPath();
+            mazeCtx.roundRect(n.x - tw / 2, ly - th / 2, tw, th, th / 2);
+            mazeCtx.fill();
+            mazeCtx.fillStyle = '#ffffff';
+            mazeCtx.textAlign = 'center';
+            mazeCtx.textBaseline = 'middle';
+            mazeCtx.fillText(label, n.x, ly + 0.5);
+          }
+        } else {
+          const r = 8.5;
+          mazeCtx.beginPath();
+          mazeCtx.arc(n.x, n.y, r, 0, Math.PI * 2);
+          mazeCtx.fillStyle = (solvePathNodeSet.has(n.key) || n.onPath) ? '#e8b948' : '#475569';
+          mazeCtx.fill();
+          mazeCtx.strokeStyle = 'rgba(255,255,255,0.45)';
+          mazeCtx.lineWidth = 1.2;
+          mazeCtx.stroke();
+        }
+      }
+
+      mazeCtx.restore();
+
+      // Atmospheric subtle edge fog vignette in 仙剑98 Fog Mode (leaves center crystal clear)
+      if (fogMode && mazeMode === 'expand') {
+        const vig = mazeCtx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.28, W / 2, H / 2, Math.max(W, H) * 0.65);
+        vig.addColorStop(0, 'rgba(10, 16, 22, 0)');
+        vig.addColorStop(1, 'rgba(7, 11, 16, 0.58)');
+        mazeCtx.fillStyle = vig;
+        mazeCtx.fillRect(0, 0, W, H);
+      }
+
+      requestAnimationFrame(renderMaze);
+    }
+
+    // Hit-test maze nodes on mouse move / click + drag-to-pan
+    function pickMazeNode(clientX, clientY) {
+      const rect = mazeCanvas.getBoundingClientRect();
+      const wx = (clientX - rect.left - rect.width / 2) / mZoom + mCamX;
+      const wy = (clientY - rect.top - rect.height / 2) / mZoom + mCamY;
+      let best = null, bestD = Math.max(24 / mZoom, curBoardSize * 0.65);
+      for (const n of gNodes.values()) {
+        if (fogMode && mazeMode === 'expand' && !n.discovered) continue;
+        const d = Math.hypot(n.x - wx, n.y - wy);
+        if (d < bestD) { bestD = d; best = n.key; }
+      }
+      return best;
+    }
+
+    let mazeDrag = null;
+    mazeCanvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      mazeDrag = { x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, id: e.pointerId };
+      try { mazeCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    mazeCanvas.addEventListener('pointermove', (e) => {
+      if (mazeDrag && e.pointerId === mazeDrag.id) {
+        const dx = e.clientX - mazeDrag.lx;
+        const dy = e.clientY - mazeDrag.ly;
+        if (Math.hypot(e.clientX - mazeDrag.x0, e.clientY - mazeDrag.y0) > 5) mazeDrag.moved = true;
+        if (mazeDrag.moved && !autoExpandTimer) {
+          mazeOverview = false;
+          mTargetCamX -= dx / mZoom;
+          mTargetCamY -= dy / mZoom;
+          mCamX = mTargetCamX;
+          mCamY = mTargetCamY;
+          mazeCanvas.style.cursor = 'grabbing';
+        }
+        mazeDrag.lx = e.clientX;
+        mazeDrag.ly = e.clientY;
+        return;
+      }
+      const hit = pickMazeNode(e.clientX, e.clientY);
+      hoveredKey = hit;
+      mazeCanvas.style.cursor = hit ? 'pointer' : 'grab';
+      if (hit) {
+        const n = gNodes.get(hit);
+        mazeInfoBadge.textContent = `S${n.id} (深度 ${n.depth}) · [${n.arr.map(v => v === 0 ? '□' : v).join(',')}]`;
+      }
+    });
+    const endMazeDrag = (e) => {
+      if (!mazeDrag || e.pointerId !== mazeDrag.id) return;
+      const wasDrag = mazeDrag.moved;
+      mazeDrag = null;
+      if (!wasDrag && e.type === 'pointerup') {
+        const hit = pickMazeNode(e.clientX, e.clientY);
+        if (hit) {
+          updateSelectedInfo(hit);
+          centerCameraOn(hit);
+          playSlideSound(1.1);
+        }
+      }
+    };
+    mazeCanvas.addEventListener('pointerup', endMazeDrag);
+    mazeCanvas.addEventListener('pointercancel', endMazeDrag);
+
+    // Stage 3 Controls
+    document.getElementById('tabExpand').addEventListener('click', () => {
+      mazeMode = 'expand';
+      document.getElementById('tabExpand').classList.add('active');
+      document.getElementById('tabSolve').classList.remove('active');
+      document.getElementById('s3ToolbarExpand').style.display = 'flex';
+      document.getElementById('s3ToolbarSolve').style.display = 'none';
+      resetExpandGraph();
+    });
+
+    document.getElementById('tabSolve').addEventListener('click', () => {
+      if (autoExpandTimer) { clearInterval(autoExpandTimer); autoExpandTimer = null; }
+      mazeMode = 'solve';
+      document.getElementById('tabSolve').classList.add('active');
+      document.getElementById('tabExpand').classList.remove('active');
+      document.getElementById('s3ToolbarExpand').style.display = 'none';
+      document.getElementById('s3ToolbarSolve').style.display = 'flex';
+      setupSolveScramble(10);
+    });
+
+    document.getElementById('mExpandOne').addEventListener('click', () => expandOneLayer());
+    document.getElementById('mAutoExpand').addEventListener('click', () => {
+      if (autoExpandTimer) { clearInterval(autoExpandTimer); autoExpandTimer = null; return; }
+      if (expandMaxDepth >= 5) resetExpandGraph();
+      expandOneLayer(true);
+      autoExpandTimer = setInterval(() => {
+        if (!expandOneLayer(true)) { clearInterval(autoExpandTimer); autoExpandTimer = null; }
+      }, 780);
+    });
+
+    document.getElementById('mFogToggle').addEventListener('click', (e) => {
+      if (autoExpandTimer) { clearInterval(autoExpandTimer); autoExpandTimer = null; }
+      fogMode = !fogMode;
+      e.target.textContent = fogMode ? '🌫️ 仙剑98 迷雾模式：开' : '🌫️ 仙剑98 迷雾模式：关';
+      if (fogMode) {
+        // Hide everything except currently selected path, and lay out that path cleanly without overlap!
+        const pathOrder = [];
+        let cur = gNodes.get(selectedKey);
+        while (cur) { pathOrder.push(cur); cur = cur.parentKey ? gNodes.get(cur.parentKey) : null; }
+        pathOrder.reverse();
+        for (const n of gNodes.values()) {
+          n.discovered = false;
+          n.pinned = false;
+        }
+        pathOrder.forEach((n, idx) => {
+          n.discovered = true;
+          n.pinned = true;
+          if (idx === 0) {
+            n.x = 0; n.y = 0; n.tx = 0; n.ty = 0;
+          } else {
+            const parent = pathOrder[idx - 1];
+            const pos = findNonOverlappingPos(parent, n.parentDir, n.key);
+            n.x = pos.x; n.y = pos.y; n.tx = pos.x; n.ty = pos.y;
+            n.angle = pos.angle;
+          }
+          n.vx = 0; n.vy = 0;
+        });
+        targetBoardSize = 72;
+        mTargetZoom = 0.92;
+        centerCameraOn(selectedKey);
+        updateExpandStats();
+      } else {
+        for (const n of gNodes.values()) {
+          n.discovered = true;
+          n.pinned = false;
+        }
+        showMazeOverview();
+        targetBoardSize = [108, 72, 48, 34, 24, 18][Math.min(5, expandMaxDepth)];
+        updateExpandStats();
+      }
+    });
+
+    document.getElementById('mResetExpand').addEventListener('click', resetExpandGraph);
+
+    document.getElementById('mSolveRun').addEventListener('click', runMazeSolver);
+    document.getElementById('mSolvePlay').addEventListener('click', playSolveWalk);
+    document.getElementById('mSolveScrambleEasy').addEventListener('click', () => setupSolveScramble(6));
+    document.getElementById('mSolveScrambleMed').addEventListener('click', () => setupSolveScramble(10));
+    document.getElementById('mSolveScrambleHard').addEventListener('click', () => setupSolveScramble(14));
+
+    resetExpandGraph();
+    renderMaze();
+
+    // =========================================================================
+    // 7. STAGE 4: SUBGROUP REDUCTION VISUALIZER
+    // =========================================================================
+    const s4Grid = document.getElementById('s4Grid');
+    const s4Pocket = document.getElementById('s4Pocket');
+    const s4Narration = document.getElementById('s4Narration');
+
+    let s4Cells = [4, 1, 3, 7, 2, 6, 5, 8, 0, 9]; // A nice clear scrambled starter
+    let s4Locked = new Set();
+    const s4Steps = document.querySelectorAll('#s4Step1, #s4Step2, #s4Step3');
+    let s4Timer = null;
+    let s4Pending = null;
+    let s4Phase = 0; // 0: G0, 1: G1, 2: G2, 3: solved
+
+    function stopS4Anim() {
+      clearTimeout(s4Pending);
+      s4Pending = null;
+      if (s4Timer) { clearInterval(s4Timer); s4Timer = null; }
+    }
+
+    function updateS4Ladder() {
+      for (const button of s4Steps) button.disabled = s4Phase === 3;
+      for (let i = 0; i <= 3; i++) {
+        const el = document.getElementById(`lad${i}`);
+        el.classList.remove('active', 'done');
+        if (i < s4Phase) el.classList.add('done');
+        else if (i === s4Phase) el.classList.add(s4Phase === 3 ? 'done' : 'active');
+      }
+    }
+
+    function renderS4Board() {
+      s4Grid.innerHTML = '';
+      const blank = s4Cells.indexOf(0);
+      for (let i = 0; i < 9; i++) {
+        const v = s4Cells[i];
+        const div = document.createElement('div');
+        const locked = s4Locked.has(i);
+        const solvedAll = s4Phase === 3;
+        const movable = !locked && v !== 0 && ADJ10[blank].includes(i);
+        div.className = 'mini-tile'
+          + (v === 0 ? ' blank' : '')
+          + (locked ? ' locked' : '')
+          + (solvedAll ? ' solved-hl' : '')
+          + (movable ? ' movable' : '');
+        div.textContent = v === 0 ? '空' : v;
+        if (movable) {
+          div.addEventListener('click', () => {
+            stopS4Anim();
+            s4Cells[blank] = v; s4Cells[i] = 0;
+            if (s4Phase === 3) {
+              s4Phase = 0;
+              s4Locked.clear();
+              updateS4Ladder();
+              s4Narration.textContent = '9 号块已移入凹槽，可以继续滑动或分步演示。';
+            }
+            playSlideSound();
+            renderS4Board();
+          });
+        }
+        s4Grid.appendChild(div);
+      }
+
+      // Render 10th pocket slot
+      s4Pocket.innerHTML = '';
+      const pv = s4Cells[9];
+      const pdiv = document.createElement('div');
+      const pMovable = pv !== 0 && blank === 8;
+      pdiv.className = 'mini-tile' + (pv === 0 ? ' blank' : '') + (pMovable ? ' movable' : '');
+      pdiv.style.height = '58px';
+      pdiv.textContent = pv === 0 ? '凹槽空' : pv;
+      if (pMovable) {
+        pdiv.addEventListener('click', () => {
+          stopS4Anim();
+          s4Cells[8] = pv; s4Cells[9] = 0;
+          if (s4Cells.slice(0, 9).every((x, idx) => x === idx + 1)) {
+            s4Phase = 3;
+            s4Locked.clear();
+            s4Narration.textContent = '🎉 拼图已完整复原！';
+            updateS4Ladder();
+            playWinChime();
+          } else {
+            playSlideSound();
+          }
+          renderS4Board();
+        });
+      }
+      s4Pocket.appendChild(pdiv);
+    }
+
+    function animateS4Moves(tileIdxMoves, onComplete) {
+      stopS4Anim();
+      let idx = 0;
+      if (!tileIdxMoves || tileIdxMoves.length === 0) {
+        if (onComplete) onComplete();
+        return;
+      }
+      s4Timer = setInterval(() => {
+        if (idx >= tileIdxMoves.length) {
+          stopS4Anim();
+          if (onComplete) onComplete();
+          return;
+        }
+        const tilePos = tileIdxMoves[idx++];
+        const blank = s4Cells.indexOf(0);
+        s4Cells[blank] = s4Cells[tilePos];
+        s4Cells[tilePos] = 0;
+        playSlideSound(0.95 + idx * 0.02);
+        renderS4Board();
+      }, 210);
+    }
+
+    function runS4Phase1(nextCb) {
+      if (s4Cells[9] === 0) { s4Cells[9] = s4Cells[8]; s4Cells[8] = 0; }
+      s4Locked = new Set();
+      s4Phase = 0;
+      updateS4Ladder();
+      s4Narration.textContent = '阶段 ①：把最远的第一行 [1, 2, 3] 归位…';
+      const moves = constrainedBFS(s4Cells.slice(0, 9), new Set(), a => a[0] === 1 && a[1] === 2 && a[2] === 3);
+      animateS4Moves(moves, () => {
+        s4Locked = new Set([0, 1, 2]);
+        s4Phase = 1;
+        updateS4Ladder();
+        renderS4Board();
+        s4Narration.textContent = '🔒 第一行 [1, 2, 3] 已锁定！剩余状态从 181,440 骤降至 360！';
+        if (nextCb) s4Pending = setTimeout(nextCb, 550);
+      });
+    }
+
+    function runS4Phase2(nextCb) {
+      if (s4Cells[9] === 0 || !(s4Cells[0] === 1 && s4Cells[1] === 2 && s4Cells[2] === 3)) {
+        runS4Phase1(() => runS4Phase2(nextCb));
+        return;
+      }
+      s4Locked = new Set([0, 1, 2]);
+      s4Narration.textContent = '阶段 ②：在不动首行的前提下，归位左侧一列 [4, 7]…';
+      const moves = constrainedBFS(s4Cells.slice(0, 9), s4Locked, a => a[3] === 4 && a[6] === 7);
+      animateS4Moves(moves, () => {
+        s4Locked = new Set([0, 1, 2, 3, 6]);
+        s4Phase = 2;
+        updateS4Ladder();
+        renderS4Board();
+        s4Narration.textContent = '🔒 左列 [4, 7] 已锁定！只剩右下角 2×2 的 12 种小循环！';
+        if (nextCb) s4Pending = setTimeout(nextCb, 550);
+      });
+    }
+
+    function runS4Phase3() {
+      if (s4Cells[9] === 0 || !(s4Cells[0] === 1 && s4Cells[1] === 2 && s4Cells[2] === 3 && s4Cells[3] === 4 && s4Cells[6] === 7)) {
+        runS4Phase2(runS4Phase3);
+        return;
+      }
+      s4Locked = new Set([0, 1, 2, 3, 6]);
+      s4Narration.textContent = '阶段 ③：轻轻旋平右下角 2×2，再把 9 号块推回！';
+      const moves = constrainedBFS(s4Cells.slice(0, 9), s4Locked, a => a[4] === 5 && a[5] === 6 && a[7] === 8 && a[8] === 0);
+      animateS4Moves(moves, () => {
+        s4Pending = setTimeout(() => {
+          s4Cells[8] = s4Cells[9];
+          s4Cells[9] = 0;
+          s4Locked = new Set();
+          s4Phase = 3;
+          updateS4Ladder();
+          renderS4Board();
+          playWinChime();
+          s4Narration.textContent = '🎉 完胜！子群归约完成：181,440 → 360 → 12 → 1（完整复原）！';
+        }, 320);
+      });
+    }
+
+    document.getElementById('s4Scramble').addEventListener('click', () => {
+      stopS4Anim();
+      let arr = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+      let prev = -1;
+      for (let i = 0; i < 24; i++) {
+        const b = arr.indexOf(0);
+        const nbs = ADJ9[b].filter(x => x !== prev);
+        const pick = nbs[Math.floor(Math.random() * nbs.length)];
+        prev = b;
+        arr[b] = arr[pick]; arr[pick] = 0;
+      }
+      s4Cells = arr.concat(9);
+      s4Locked = new Set();
+      s4Phase = 0;
+      updateS4Ladder();
+      renderS4Board();
+      s4Narration.textContent = '已随机打乱！点击「一键演示」或分步体验子群归约';
+    });
+
+    document.getElementById('s4Step1').addEventListener('click', () => runS4Phase1());
+    document.getElementById('s4Step2').addEventListener('click', () => runS4Phase2());
+    document.getElementById('s4Step3').addEventListener('click', () => runS4Phase3());
+    document.getElementById('s4RunAll').addEventListener('click', () => {
+      if (s4Phase === 3) {
+        document.getElementById('s4Scramble').click();
+        s4Pending = setTimeout(() => runS4Phase1(() => runS4Phase2(runS4Phase3)), 200);
+      } else {
+        runS4Phase1(() => runS4Phase2(runS4Phase3));
+      }
+    });
+
+    updateS4Ladder();
+    renderS4Board();
+
+    // =========================================================================
+    // 8. READING PROGRESS BAR & ACTIVE NAV HIGHLIGHT
+    // =========================================================================
+    const progressBar = document.getElementById('progressBar');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = h > 0 ? (window.scrollY / h) * 100 : 0;
+      progressBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    }, { passive: true });
+  })();
+  </script>
+  <script src="../files/00012_rubik_layer.js"></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0bd43f96aac44cdbbb70213fb23a3337"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

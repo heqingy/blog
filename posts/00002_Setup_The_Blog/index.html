@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>配置博客 · Heqing's Blog</title>
+  <meta name="description" content="1. 费用足够低 - 欠费会导致数据丢失 - Databricks还没上市，我现在穷的叮当响 2. 保存得足够持久 - 一般运营商不考虑，因为有可能因为经营不善关闭业务（哪怕是Google） 3. 支持富文本格式 - 技术文章经常有插图和代码需要写 4. 纯文本格式：易于导出…" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../../" class="brand"><span class="brand-dot"></span>Heqing's Blog</a>
+      <nav class="nav-links">
+        <a href="../../">← 全部文章</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <header class="article-hero">
+      <div class="article-hero-tags"><span class="tag-chip">Tech</span></div>
+      <h1>配置博客</h1>
+      <div class="article-hero-meta">
+        <span>📅 2024-11-04</span>
+        <span>✍️ 约 703 字</span>
+        <span>⏱️ 阅读约 2 分钟</span>
+      </div>
+    </header>
+
+    <article class="article-body">
+      <p>距离上一篇文章已经过去了三天，我竟然刚刚配置好博客系统。这大概是所有做技术的人都容易陷入的怪圈，折腾工具的时间远远超出预期甚至延迟了开始干正事的时间。</p>
+<p>我理想的博客有这么几个要求：</p>
+<ol>
+<li>费用足够低
+<ul>
+<li>欠费会导致数据丢失</li>
+<li>Databricks还没上市，我现在穷的叮当响</li>
+</ul></li>
+<li>保存得足够持久
+<ul>
+<li>一般运营商不考虑，因为有可能因为经营不善关闭业务（哪怕是Google）</li>
+</ul></li>
+<li>支持富文本格式
+<ul>
+<li>技术文章经常有插图和代码需要写</li>
+</ul></li>
+<li>纯文本格式：易于导出和保存
+<ul>
+<li>Wordpress之类的选项就直接被排除了</li>
+</ul></li>
+<li>支持多语言</li>
+</ol>
+<p>但是这几个这么一看下来，其实没几个选项了。刚好之前看到计算机自学网站<a href="https://csdiy.wiki/" target="_blank" rel="noopener noreferrer">csdiy.wiki</a>的使用系统mkdocs-material很美观而且比较符合要求，就评估了一下：</p>
+<ol>
+<li>免费！开源项目，且可以依赖 Github Pages 服务免费发布</li>
+<li>它的生命周期跟Github是一致的！只要Github不倒，可以一直保存下去</li>
+<li>支持Markdown的各种增强插件，公示和插图都不是问题</li>
+<li>Markdown本身就是文本格式，插图可以用Excalidraw和VSCode的插件，完美！</li>
+<li>有多语言支持，启用后顶部的language-selector可以切换</li>
+</ol>
+<p>看上去似乎很完美。但是后来我之所以花费那么多时间主要是因为多语言支持的插件<code>mkdocs-static-i18n</code>和mkdocs-material的<code>blog</code>插件有<a href="https://github.com/squidfunk/mkdocs-material/discussions/2346" target="_blank" rel="noopener noreferrer">兼容性问题</a>，只可以二选一。</p>
+<p>在那个讨论贴中他们提了好几种方案，然而我一看，所有改动都加到一个付费的<code>insider</code>版本，而订阅这个版本的费用是每个月15美元——我当然还没有阔到这个地步。于是我就试图去读他们的源代码想着自己改一个。最后发现其实理论上是可行的，我改出来页大体能用，但是导航栏的生成还是有些问题——这是不可忽略的，而要改好他们需要花费大量的时间，我就放弃了，还是等官方免费版本吧。</p>
+<p>于是我的折衷策略是：</p>
+<ul>
+<li>个人主页不用<code>blog</code>插件而启用<code>mkdocs-static-i18n</code>的插件，这样可以双语无缝切换</li>
+<li>博客系统启用<code>blog</code>插件，只写中文，同时翻译一些我觉得质量高的文章放到个人主页</li>
+</ul>
+<p>不过缺点是我需要维护两个Github Repository。希望他们早日把多语言的博客插件做好，这样我能够进行合并。</p>
+    </article>
+
+    <nav class="post-nav-wrap" aria-label="文章导航">
+  <a class="post-nav-card prev" href="../00001_I_Decide_To_Write_Blogs/"><span class="post-nav-label">← 上一篇 · 2024-11-01</span><span class="post-nav-title">我决定开始写Blog了</span></a>
+  <a class="post-nav-card next" href="../00003_What_Debate_Is_For/"><span class="post-nav-label">下一篇 · 2024-12-14 →</span><span class="post-nav-title">如果辩论不是为了输赢，那还有什么意义？</span></a>
+</nav>
+    <section class="comments-wrap" id="comments">
+  <h2 class="comments-title">💬 评论与讨论</h2>
+  <script src="https://giscus.app/client.js"
+    data-repo="heqingy/heqingy.github.io"
+    data-repo-id="R_kgDONI7SNQ"
+    data-category="General"
+    data-category-id="DIC_kwDONI7SNc4Cj8Ck"
+    data-mapping="pathname"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="top"
+    data-theme="light"
+    data-lang="zh-CN"
+    data-loading="lazy"
+    crossorigin="anonymous"
+    async>
+  </script>
+</section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© Heqing's Blog · <a href="../../">返回首页</a></span>
+    <span><a href="https://github.com/heqingy" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://www.linkedin.com/in/heqing-ya/" target="_blank" rel="noopener noreferrer">LinkedIn</a></span>
+  </footer>
+
+  <script>
+    const bar = document.getElementById('progressBar');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = (h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0) + '%';
+    }, { passive: true });
+  </script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0bd43f96aac44cdbbb70213fb23a3337"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
